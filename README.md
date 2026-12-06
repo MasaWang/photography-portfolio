@@ -35,6 +35,10 @@ python3 -m http.server 5173
 
 署名目前是 Wang Hans / MasaWang，可在編輯器的「署名」或 `about.html` 改掉。
 
+## 編輯規範
+
+`EDITORIAL.md` 是《田園 / Countryside》的選片與排序、版面與文字、清晰度與輸出、大圖與細節、以及 GitHub Pages 更新驗收規範。替換照片或調整 `manifest.json` 前請先讀該檔。
+
 ## 設計規格
 
 `DESIGN.md` 是本站的設計系統（紙色畫廊、編輯器 chrome）。氣質對齊 Countryside 那類編輯式直欄，並吸收 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 裡偏攝影的 Airbnb／Apple／SpaceX／Pinterest 原則：**沒有複製那些品牌或 Behance 的 CSS**。改畫面請先讀該檔，再用 `css/site.css` 的 `:root` token。

@@ -522,3 +522,4 @@ components:
 - 氣質參考：Behance Countryside 編輯節奏 + 上表四份攝影向原則。
 - 程式改寫自 MIT 攝影模板，授權全文在 `THIRD_PARTY.md`。
 - 本檔與 `css/site.css`、`css/editor.css` 的 token 必須同步；先改本檔再改 CSS。
+- 選片、輸出解析度、燈箱細看與 GitHub Pages 驗收見 `EDITORIAL.md`。
