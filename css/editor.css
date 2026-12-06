@@ -1,12 +1,20 @@
-/* Editor chrome + wide canvas.
+/* Editor chrome + overlay bars on each plate.
  *
  * White sticky chrome and vertical spread canvas adapted from the MIT
  * 120 Shots photo-essay CMS (rewritten: no radius, no shadow, no sidebar,
  * canvas is near-full viewport like the published gallery — not max-w-4xl).
  *   120 Shots — Copyright (c) 2024 Paskal S
  *     https://github.com/paskals/120shots-website
+ * Overlay toolbar / caption on the photo (absolute, dark translucent strip)
+ * adapted from Viewer.js — Copyright 2015-present Chen Fengyuan
+ *     https://github.com/fengyuanchen/viewerjs
+ * Hover-reveal of that overlay (fine pointer only) adapted from
+ * imagehover.css — Copyright (c) 2016 ciar4n
+ *     https://github.com/ciar4n/imagehover.css
+ * Not copied: Viewer.js circular icon buttons, imagehover colored figcaption
+ * or 3D hover tricks. Not Behance CSS.
  * Project header / wide / left / right plates reuse the MIT gallery templates
- * already listed in site.css (Mara Ellis, Halvorsen). Not Behance CSS.
+ * already listed in site.css (Mara Ellis, Halvorsen).
  * See THIRD_PARTY.md.
  */
 
@@ -289,13 +297,9 @@
   align-items: end;
 }
 
-.ed-pair .ed-rail {
-  grid-template-columns: 1fr 1fr;
-}
-
-.ed-pair .ed-index,
-.ed-pair .ed-rail > :last-child {
-  grid-column: 1 / -1;
+.ed-pair .ed-cap {
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .ed-mod-left,
@@ -308,9 +312,6 @@
 }
 
 .ed-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
   min-width: 0;
   position: relative;
 }
@@ -319,28 +320,11 @@
   opacity: 0.4;
 }
 
-.ed-handle {
-  position: absolute;
-  top: 0.55rem;
-  left: 0.45rem;
-  z-index: 2;
-  padding: 0.15rem 0.35rem;
-  color: #f4f4f4;
-  background: rgba(12, 12, 11, 0.42);
-  cursor: grab;
-  user-select: none;
-  letter-spacing: 0.08em;
-  font-size: 0.68rem;
-  line-height: 1;
-}
-
-.ed-handle:active {
-  cursor: grabbing;
-}
-
 .ed-shot {
+  position: relative;
   min-width: 0;
   background: #e7e2d8;
+  overflow: hidden;
 }
 
 .ed-shot img {
@@ -348,67 +332,161 @@
   cursor: default;
 }
 
-.ed-rail {
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 0.55rem 1rem;
-  align-items: end;
+.ed-bar,
+.ed-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.45rem 0.85rem;
+  color: #f4f4f4;
+}
+
+.ed-bar {
+  top: 0;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.7rem 1.15rem;
+  background: linear-gradient(to bottom, rgba(12, 12, 11, 0.72), rgba(12, 12, 11, 0.18) 78%, transparent);
+}
+
+.ed-cap {
+  bottom: 0;
+  align-items: flex-end;
+  padding: 1.35rem 0.7rem 0.55rem;
+  background: linear-gradient(to top, rgba(12, 12, 11, 0.78), rgba(12, 12, 11, 0.16) 82%, transparent);
+}
+
+.ed-bar-start,
+.ed-bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  min-width: 0;
+}
+
+.ed-bar-end {
+  margin-left: auto;
+}
+
+.ed-handle {
+  padding: 0.12rem 0.2rem;
+  cursor: grab;
+  user-select: none;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  line-height: 1;
+  color: #f4f4f4;
+}
+
+.ed-handle:active {
+  cursor: grabbing;
 }
 
 .ed-index {
   font-family: var(--display);
   font-size: 0.82rem;
   letter-spacing: 0.16em;
-  color: var(--muted);
-  padding-bottom: 0.2rem;
+  color: rgba(244, 244, 244, 0.82);
 }
 
 .ed-badge {
-  display: block;
-  margin-top: 0.15rem;
   font-family: var(--font);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
-  color: var(--soft);
+  color: rgba(244, 244, 244, 0.72);
 }
 
-.ed-item label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
+.ed-layout {
+  display: block;
+  min-width: 0;
 }
 
-.ed-item input[type="text"],
-.ed-item select {
-  font-family: var(--font);
-  font-size: 0.9rem;
-  letter-spacing: 0.01em;
-  color: var(--ink);
-  padding: 0.15rem 0 0.28rem;
-  border-bottom-color: var(--line);
-}
-
-.ed-item select {
+.ed-layout select {
+  width: auto;
+  min-width: 3.6rem;
+  max-width: 6.5rem;
+  padding: 0.05rem 0 0.12rem;
+  color: #f4f4f4;
+  border-bottom-color: rgba(244, 244, 244, 0.35);
   cursor: pointer;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color-scheme: dark;
 }
 
 .ed-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.1rem 0.85rem;
-  padding-bottom: 0.2rem;
-  color: var(--muted);
+  gap: 0.1rem 0.75rem;
 }
 
 .ed-item .ed-actions button {
-  color: var(--muted);
+  color: rgba(244, 244, 244, 0.88);
   font-size: 0.72rem;
   font-weight: 400;
   letter-spacing: 0.04em;
+}
+
+.ed-item .ed-actions button:hover {
+  color: #fff;
+}
+
+.ed-item .ed-actions button:disabled {
+  color: rgba(244, 244, 244, 0.32);
+}
+
+.ed-cap label {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 0;
+  display: block;
+}
+
+.ed-pair .ed-cap label {
+  flex: none;
+  width: 100%;
+}
+
+.ed-cap input[type="text"] {
+  font-family: var(--font);
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+  color: #f4f4f4;
+  padding: 0.1rem 0 0.2rem;
+  border-bottom-color: rgba(244, 244, 244, 0.28);
+}
+
+.ed-cap input::placeholder {
+  color: rgba(244, 244, 244, 0.62);
+}
+
+.ed-item .ed-bar input:focus,
+.ed-item .ed-bar select:focus,
+.ed-item .ed-cap input:focus {
+  border-bottom-color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ed-bar,
+  .ed-cap {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s var(--ease);
+  }
+
+  .ed-item:hover .ed-bar,
+  .ed-item:hover .ed-cap,
+  .ed-item:focus-within .ed-bar,
+  .ed-item:focus-within .ed-cap,
+  .ed-item.is-dragging .ed-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .ed-drop {
@@ -468,8 +546,7 @@
     align-items: flex-start;
   }
 
-  .ed-pair,
-  .ed-rail {
+  .ed-pair {
     grid-template-columns: 1fr;
   }
 
@@ -478,8 +555,30 @@
     width: 100%;
   }
 
-  .ed-handle {
-    top: 0.4rem;
-    left: 0.35rem;
+  .ed-bar,
+  .ed-cap {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ed-bar {
+    padding: 0.32rem 0.5rem;
+    background: rgba(12, 12, 11, 0.62);
+  }
+
+  .ed-cap {
+    flex-direction: column;
+    gap: 0.12rem;
+    padding: 0.32rem 0.5rem 0.38rem;
+    background: rgba(12, 12, 11, 0.62);
+  }
+
+  .ed-cap label {
+    flex: none;
+    width: 100%;
+  }
+
+  .ed-item .ed-actions button {
+    padding: 0.32rem 0.12rem;
   }
 }
