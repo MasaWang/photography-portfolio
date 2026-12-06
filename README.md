@@ -37,6 +37,10 @@ python3 -m http.server 5173
 
 署名目前是 Wang Hans / MasaWang，可在編輯器的「署名」或 `about.html` 改掉。
 
+## 設計規格
+
+`DESIGN.md` 是本站的設計系統（紙色畫廊、編輯器 chrome）。氣質對齊 Countryside 那類編輯式直欄，並吸收 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 裡偏攝影的 Airbnb／Apple／SpaceX／Pinterest 原則：**沒有複製那些品牌或 Behance 的 CSS**。改畫面請先讀該檔，再用 `css/site.css` 的 `:root` token。
+
 ## 開源樣式來源
 
 版面節奏改寫自 MIT 授權的攝影作品集模板，授權全文見 `THIRD_PARTY.md`：

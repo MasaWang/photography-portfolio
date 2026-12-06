@@ -1,7 +1,10 @@
 /* Paper-canvas editorial gallery.
  *
- * Layout and lightbox behaviour adapted from these MIT sources
- * (rewritten for this site; not Behance CSS, not a copy of Hayashi's work):
+ * Tokens: DESIGN.md (this project's spec). Principles from photo-led
+ * awesome-design-md refs (Airbnb / Apple / SpaceX / Pinterest) plus the
+ * existing Behance countryside rhythm — rewritten; not those brands' CSS,
+ * not Behance CSS, not a copy of Hayashi's work.
+ * Layout and lightbox behaviour adapted from these MIT sources:
  *   Mara Ellis Photography Portfolio Template — Copyright (c) 2026 NC Atelier
  *     https://github.com/nicolascadet-ops/portfolio-template
  *   Halvorsen photographer template — Copyright (c) 2026 Novpix LLC (ZumaTools)
@@ -14,11 +17,39 @@
 :root {
   --paper: #f3f0ea;
   --ink: #1c1b19;
+  --body: #3a3834;
   --muted: #8b857c;
   --soft: #6b665e;
   --dim: #9a948c;
   --line: #d8d2c8;
-  /* Behance project viewer: photos near the viewport, side margins generous not cramped. */
+  --on-ink: var(--paper);
+  --void: #0c0c0b;
+  --void-ink: #eceae6;
+  --void-muted: #c9c4bc;
+  --chrome: #ffffff;
+  --chrome-ink: #191919;
+  --chrome-quiet: #6f6f6f;
+  --chrome-line: #ececec;
+  --chrome-rule: #f2f2f2;
+  --plate: #e7e2d8;
+  --overlay-ink: #f4f4f4;
+  --header-wash: color-mix(in srgb, var(--paper) 92%, transparent);
+  --drop-tint: color-mix(in srgb, var(--ink) 3%, transparent);
+  --overlay-bar: color-mix(in srgb, var(--void) 72%, transparent);
+  --overlay-bar-mid: color-mix(in srgb, var(--void) 18%, transparent);
+  --overlay-cap: color-mix(in srgb, var(--void) 78%, transparent);
+  --overlay-cap-mid: color-mix(in srgb, var(--void) 16%, transparent);
+  --overlay-band: color-mix(in srgb, var(--void) 62%, transparent);
+  --overlay-ink-quiet: color-mix(in srgb, var(--overlay-ink) 82%, transparent);
+  --overlay-ink-soft: color-mix(in srgb, var(--overlay-ink) 72%, transparent);
+  --overlay-ink-faint: color-mix(in srgb, var(--overlay-ink) 62%, transparent);
+  --overlay-ink-dim: color-mix(in srgb, var(--overlay-ink) 32%, transparent);
+  --overlay-rule: color-mix(in srgb, var(--overlay-ink) 35%, transparent);
+  --overlay-rule-soft: color-mix(in srgb, var(--overlay-ink) 28%, transparent);
+  --overlay-action: color-mix(in srgb, var(--overlay-ink) 88%, transparent);
+  --radius: 0;
+  --touch: 2.75rem;
+  /* Photos near the viewport; side margins generous, not cramped. */
   --gutter: clamp(1.25rem, 3.2vw, 5rem);
   --module-gap: clamp(1.75rem, 3.6vw, 2.85rem);
   --pair-gap: 1.15rem;
@@ -32,6 +63,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  border-radius: var(--radius);
 }
 
 html {
@@ -58,7 +90,7 @@ body {
 
 ::selection {
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 
 :focus-visible {
@@ -88,7 +120,7 @@ a {
   z-index: 100;
   padding: 0.55rem 0.9rem;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-ink);
 }
 
 .skip:focus {
@@ -113,7 +145,7 @@ a {
   max-width: 100vw;
   margin-left: calc(50% - 50vw);
   padding: 1.15rem var(--gutter);
-  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  background: var(--header-wash);
   border-bottom: 1px solid transparent;
 }
 
@@ -341,7 +373,7 @@ a {
   margin: 0 0 1.45rem;
   font-size: 1.02rem;
   line-height: 1.85;
-  color: #3a3834;
+  color: var(--body);
 }
 
 .about p.quiet {
@@ -358,8 +390,8 @@ a {
   margin: 0;
   padding: 0;
   border: 0;
-  background: #0c0c0b;
-  color: #eceae6;
+  background: var(--void);
+  color: var(--void-ink);
   overscroll-behavior: none;
   touch-action: pan-y;
   overflow: hidden;
@@ -373,7 +405,7 @@ a {
 }
 
 .lightbox::backdrop {
-  background: #0c0c0b;
+  background: var(--void);
 }
 
 .lightbox-stage {
@@ -405,6 +437,8 @@ a {
   place-items: center;
   width: 3.5rem;
   height: 3.5rem;
+  min-width: var(--touch);
+  min-height: var(--touch);
   padding: 0;
   margin: 0;
   border: 0;
@@ -422,7 +456,7 @@ a {
 
 .lightbox-close:focus-visible,
 .lightbox-nav:focus-visible {
-  outline: 1px solid #eceae6;
+  outline: 1px solid var(--void-ink);
   outline-offset: 3px;
   opacity: 1;
 }
@@ -459,7 +493,7 @@ a {
   margin: 0;
   font-size: 0.78rem;
   letter-spacing: 0.08em;
-  color: #c9c4bc;
+  color: var(--void-muted);
 }
 
 .lightbox-cap {

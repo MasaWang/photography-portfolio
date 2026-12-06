@@ -1,5 +1,6 @@
 /* Editor chrome + overlay bars on each plate.
  *
+ * Tokens: DESIGN.md. Chrome/void/overlay colours come from :root in site.css.
  * White sticky chrome and vertical spread canvas adapted from the MIT
  * 120 Shots photo-essay CMS (rewritten: no radius, no shadow, no sidebar,
  * canvas is near-full viewport like the published gallery — not max-w-4xl).
@@ -12,17 +13,13 @@
  * imagehover.css — Copyright (c) 2016 ciar4n
  *     https://github.com/ciar4n/imagehover.css
  * Not copied: Viewer.js circular icon buttons, imagehover colored figcaption
- * or 3D hover tricks. Not Behance CSS.
+ * or 3D hover tricks. Not Behance CSS, not Airbnb/Apple/SpaceX/Pinterest CSS.
  * Project header / wide / left / right plates reuse the MIT gallery templates
  * already listed in site.css (Mara Ellis, Halvorsen).
  * See THIRD_PARTY.md.
  */
 
 .editor-page {
-  --chrome: #ffffff;
-  --chrome-line: #ececec;
-  --chrome-ink: #191919;
-  --chrome-quiet: #6f6f6f;
   background: var(--paper);
 }
 
@@ -114,7 +111,7 @@
   min-height: 2.4rem;
   padding-top: 0.35rem;
   padding-bottom: 0.45rem;
-  border-top: 1px solid #f2f2f2;
+  border-top: 1px solid var(--chrome-rule);
 }
 
 .ed-toolbar-left,
@@ -224,7 +221,7 @@
   padding: 0;
   border: 0;
   border-bottom: 1px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -323,7 +320,7 @@
 .ed-shot {
   position: relative;
   min-width: 0;
-  background: #e7e2d8;
+  background: var(--plate);
   overflow: hidden;
 }
 
@@ -340,7 +337,7 @@
   z-index: 2;
   display: flex;
   gap: 0.45rem 0.85rem;
-  color: #f4f4f4;
+  color: var(--overlay-ink);
 }
 
 .ed-bar {
@@ -349,14 +346,14 @@
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 0.45rem 0.7rem 1.15rem;
-  background: linear-gradient(to bottom, rgba(12, 12, 11, 0.72), rgba(12, 12, 11, 0.18) 78%, transparent);
+  background: linear-gradient(to bottom, var(--overlay-bar), var(--overlay-bar-mid) 78%, transparent);
 }
 
 .ed-cap {
   bottom: 0;
   align-items: flex-end;
   padding: 1.35rem 0.7rem 0.55rem;
-  background: linear-gradient(to top, rgba(12, 12, 11, 0.78), rgba(12, 12, 11, 0.16) 82%, transparent);
+  background: linear-gradient(to top, var(--overlay-cap), var(--overlay-cap-mid) 82%, transparent);
 }
 
 .ed-bar-start,
@@ -379,7 +376,7 @@
   letter-spacing: 0.08em;
   font-size: 0.68rem;
   line-height: 1;
-  color: #f4f4f4;
+  color: var(--overlay-ink);
 }
 
 .ed-handle:active {
@@ -390,14 +387,14 @@
   font-family: var(--display);
   font-size: 0.82rem;
   letter-spacing: 0.16em;
-  color: rgba(244, 244, 244, 0.82);
+  color: var(--overlay-ink-quiet);
 }
 
 .ed-badge {
   font-family: var(--font);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
-  color: rgba(244, 244, 244, 0.72);
+  color: var(--overlay-ink-soft);
 }
 
 .ed-layout {
@@ -410,8 +407,8 @@
   min-width: 3.6rem;
   max-width: 6.5rem;
   padding: 0.05rem 0 0.12rem;
-  color: #f4f4f4;
-  border-bottom-color: rgba(244, 244, 244, 0.35);
+  color: var(--overlay-ink);
+  border-bottom-color: var(--overlay-rule);
   cursor: pointer;
   font-family: var(--font);
   font-size: 0.78rem;
@@ -426,18 +423,18 @@
 }
 
 .ed-item .ed-actions button {
-  color: rgba(244, 244, 244, 0.88);
+  color: var(--overlay-action);
   font-size: 0.72rem;
   font-weight: 400;
   letter-spacing: 0.04em;
 }
 
 .ed-item .ed-actions button:hover {
-  color: #fff;
+  color: var(--overlay-ink);
 }
 
 .ed-item .ed-actions button:disabled {
-  color: rgba(244, 244, 244, 0.32);
+  color: var(--overlay-ink-dim);
 }
 
 .ed-cap label {
@@ -456,19 +453,19 @@
   font-family: var(--font);
   font-size: 0.86rem;
   letter-spacing: 0.01em;
-  color: #f4f4f4;
+  color: var(--overlay-ink);
   padding: 0.1rem 0 0.2rem;
-  border-bottom-color: rgba(244, 244, 244, 0.28);
+  border-bottom-color: var(--overlay-rule-soft);
 }
 
 .ed-cap input::placeholder {
-  color: rgba(244, 244, 244, 0.62);
+  color: var(--overlay-ink-faint);
 }
 
 .ed-item .ed-bar input:focus,
 .ed-item .ed-bar select:focus,
 .ed-item .ed-cap input:focus {
-  border-bottom-color: #fff;
+  border-bottom-color: var(--overlay-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -502,7 +499,7 @@
 
 .ed-drop.is-over {
   color: var(--ink);
-  background: rgba(28, 27, 25, 0.03);
+  background: var(--drop-tint);
 }
 
 .ed-drop p {
@@ -563,14 +560,14 @@
 
   .ed-bar {
     padding: 0.32rem 0.5rem;
-    background: rgba(12, 12, 11, 0.62);
+    background: var(--overlay-band);
   }
 
   .ed-cap {
     flex-direction: column;
     gap: 0.12rem;
     padding: 0.32rem 0.5rem 0.38rem;
-    background: rgba(12, 12, 11, 0.62);
+    background: var(--overlay-band);
   }
 
   .ed-cap label {
