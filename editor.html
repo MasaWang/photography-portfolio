@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>編輯 — Wang Hans</title>
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="田園作品集的本機編輯器。更換照片、標題與順序，再匯出檔案。" />
+    <meta name="description" content="田園作品集編輯器。改標題與圖說，一鍵寫回網站。" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -39,19 +39,47 @@
           <p class="ed-status" id="ed-status" role="status"></p>
         </div>
         <div class="ed-toolbar-right">
-          <button type="button" data-write hidden>寫入本機資料夾</button>
-          <button type="button" data-manifest>下載 manifest</button>
-          <button type="button" class="ed-primary" data-zip>下載 ZIP</button>
+          <button type="button" class="ed-primary" data-save>保存</button>
+          <button type="button" data-setup aria-expanded="false" aria-controls="ed-save">設定</button>
           <button type="button" data-reset>還原</button>
         </div>
       </div>
     </header>
+    <form class="ed-save" id="ed-save" hidden>
+      <p class="ed-save-lead">
+        權杖只存在這台瀏覽器，用來把標題與圖說寫進 GitHub。請用 Fine-grained token，只開這個倉庫的 Contents 讀寫。
+      </p>
+      <div class="ed-save-fields">
+        <label class="ed-save-repo">
+          倉庫
+          <input id="field-repo" type="text" autocomplete="off" spellcheck="false" placeholder="MasaWang/photography-portfolio" />
+        </label>
+        <label class="ed-save-branch">
+          分支
+          <input id="field-branch" type="text" autocomplete="off" spellcheck="false" placeholder="main" />
+        </label>
+        <label class="ed-save-token">
+          GitHub 權杖
+          <input id="field-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" />
+        </label>
+      </div>
+      <div class="ed-save-actions">
+        <button type="submit" class="ed-primary">記住並保存</button>
+        <button type="button" data-forget>清除權杖</button>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">建立權杖</a>
+      </div>
+      <div class="ed-save-backup">
+        <span>備份</span>
+        <button type="button" data-write hidden>寫入本機資料夾</button>
+        <button type="button" data-manifest>下載 manifest</button>
+        <button type="button" data-zip>下載 ZIP</button>
+      </div>
+    </form>
 
     <div class="wrap ed-canvas" id="ed-canvas">
       <main>
         <p class="ed-note">
-          本機改稿，不會改線上檔。控制列疊在照片上；拖曳排序後匯出，覆蓋
-          <code>manifest.json</code> 與 <code>photos/</code>。
+          控制列疊在照片上。改完標題與圖說後按「保存」即可；第一次會請你貼 GitHub 權杖。不必下載 ZIP。
         </p>
 
         <section class="hero ed-project" aria-labelledby="series-heading">
