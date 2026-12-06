@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>田園 — Wang Hans</title>
+    <meta name="description" content="Wang Hans 的田園攝影作品集。日常的路、瓦、電線，以及沒有事件的午後。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="mark" href="index.html">Wang Hans</a>
+        <nav class="nav" aria-label="主要">
+          <a href="index.html" aria-current="page">作品</a>
+          <a href="about.html">關於</a>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <h1>田園</h1>
+          <p class="en">Countryside</p>
+          <p class="month">August</p>
+          <div class="rule" aria-hidden="true"></div>
+          <p class="lead">日常的路、瓦、電線，以及沒有事件的午後。</p>
+        </section>
+
+        <div id="gallery" class="gallery"></div>
+      </main>
+
+      <section class="colophon">
+        <p class="name">Wang Hans</p>
+        <p class="handle">MasaWang</p>
+        <p class="note">現為占位照片，之後替換成自己的作品。</p>
+      </section>
+
+      <footer class="site-footer">
+        <span>Photography</span>
+        <span>2026</span>
+      </footer>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden>
+      <button class="lightbox-close" type="button" data-close>關閉</button>
+      <div class="lightbox-stage">
+        <img id="lightbox-image" alt="" />
+      </div>
+      <div class="lightbox-bar">
+        <button class="lightbox-nav prev" type="button" data-prev aria-label="上一張">‹</button>
+        <div class="lightbox-count" id="lightbox-count">01 / 12</div>
+        <button class="lightbox-nav next" type="button" data-next aria-label="下一張">›</button>
+      </div>
+    </div>
+
+    <script src="js/gallery.js"></script>
+  </body>
+</html>
