@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /editor.html
+Disallow: /css/editor.css
+Disallow: /js/editor.js
