@@ -1,5 +1,8 @@
 {
   "title": "田園",
+  "titleEn": "Countryside",
+  "month": "August",
+  "lead": "日常的路、瓦、電線，以及沒有事件的午後。",
   "photographer": "Wang Hans",
   "photos": [
     { "src": "photos/01.jpg", "alt": "午後潮濕的鄉間道路與瓦屋", "layout": "full" },

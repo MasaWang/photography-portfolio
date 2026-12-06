@@ -8,12 +8,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Sans+TC:wght@400;500&family=Noto+Serif+TC:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/site.css" />
   </head>
   <body>
+    <a class="skip" href="#gallery">跳到作品</a>
     <div class="wrap">
       <header class="site-header">
         <a class="mark" href="index.html">Wang Hans</a>
@@ -25,20 +26,34 @@
 
       <main>
         <section class="hero">
-          <h1>田園</h1>
-          <p class="en">Countryside</p>
-          <p class="month">August</p>
+          <h1 id="series-title">田園</h1>
+          <p class="en" id="series-en">Countryside</p>
+          <p class="month" id="series-month">August</p>
           <div class="rule" aria-hidden="true"></div>
-          <p class="lead">日常的路、瓦、電線，以及沒有事件的午後。</p>
+          <dl class="project-meta">
+            <div>
+              <dt>作者</dt>
+              <dd id="photographer-meta">Wang Hans</dd>
+            </div>
+            <div>
+              <dt>張數</dt>
+              <dd id="photo-count">12</dd>
+            </div>
+            <div>
+              <dt>年份</dt>
+              <dd>2026</dd>
+            </div>
+          </dl>
+          <p class="lead" id="series-lead">日常的路、瓦、電線，以及沒有事件的午後。</p>
         </section>
 
         <div id="gallery" class="gallery"></div>
       </main>
 
       <section class="colophon">
-        <p class="name">Wang Hans</p>
+        <p class="name" id="photographer-name">Wang Hans</p>
         <p class="handle">MasaWang</p>
-        <p class="note">現為占位照片，之後替換成自己的作品。</p>
+        <p class="note">現為占位照片，之後替換成自己的作品。版面接近 Behance 專案頁的編輯式直欄，不是複製該站樣式或他人照片。</p>
       </section>
 
       <footer class="site-footer">
@@ -47,17 +62,30 @@
       </footer>
     </div>
 
-    <div class="lightbox" id="lightbox" hidden>
-      <button class="lightbox-close" type="button" data-close>關閉</button>
+    <dialog class="lightbox" id="lightbox" aria-label="照片檢視">
+      <button class="lightbox-close" type="button" data-close aria-label="關閉">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M3 3l12 12M15 3L3 15" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
+      <button class="lightbox-nav prev" type="button" data-prev aria-label="上一張">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M14 4L6 11l8 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
       <div class="lightbox-stage">
         <img id="lightbox-image" alt="" />
       </div>
+      <button class="lightbox-nav next" type="button" data-next aria-label="下一張">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <path d="M8 4l8 7-8 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </button>
       <div class="lightbox-bar">
-        <button class="lightbox-nav prev" type="button" data-prev aria-label="上一張">‹</button>
-        <div class="lightbox-count" id="lightbox-count">01 / 12</div>
-        <button class="lightbox-nav next" type="button" data-next aria-label="下一張">›</button>
+        <p class="lightbox-count" id="lightbox-count">01 / 12</p>
+        <p class="lightbox-cap" id="lightbox-cap"></p>
       </div>
-    </div>
+    </dialog>
 
     <script src="js/gallery.js"></script>
   </body>
