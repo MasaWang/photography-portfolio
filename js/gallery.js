@@ -66,7 +66,7 @@
 
   function applySeries(data) {
     const setText = (id, value) => {
-      if (value == null || value === "") return;
+      if (value == null) return;
       const el = document.getElementById(id);
       if (el) el.textContent = value;
     };
@@ -109,16 +109,26 @@
     return figure;
   }
 
-  function render(list) {
-    photos = list;
+  function render(list, textBlocks = [], imageUrls = []) {
+    photos = list.map((photo, i) => ({ ...photo, src: imageUrls[i] || photo.src }));
     gallery.replaceChildren();
     let pair = null;
     const count = document.getElementById("photo-count");
     if (count) count.textContent = String(list.length);
 
-    list.forEach((photo, i) => {
-      const figure = plate(photo, i);
+    function appendText(after) {
+      textBlocks.filter((block) => block.after === after && block.text?.trim()).forEach((block) => {
+        pair = null;
+        const paragraph = document.createElement("p");
+        paragraph.className = "gallery-text";
+        paragraph.textContent = block.text;
+        gallery.appendChild(paragraph);
+      });
+    }
 
+    appendText(null);
+    list.forEach((photo, i) => {
+      const figure = plate(photos[i], i);
       if (photo.layout === "pair") {
         if (!pair) {
           pair = document.createElement("div");
@@ -127,14 +137,14 @@
         }
         pair.appendChild(figure);
         if (pair.childElementCount === 2) pair = null;
-        return;
+      } else {
+        pair = null;
+        const mod = document.createElement("div");
+        mod.className = "mod mod-" + (photo.layout || "full");
+        mod.appendChild(figure);
+        gallery.appendChild(mod);
       }
-
-      pair = null;
-      const mod = document.createElement("div");
-      mod.className = "mod mod-" + (photo.layout || "full");
-      mod.appendChild(figure);
-      gallery.appendChild(mod);
+      appendText(photo.src);
     });
 
     gallery.querySelectorAll("img").forEach((img) => {
@@ -239,13 +249,24 @@
     { passive: true }
   );
 
-  fetch("manifest.json")
-    .then((res) => res.json())
-    .then((data) => {
-      applySeries(data);
-      render(data.photos || []);
-    })
-    .catch(() => {
-      gallery.textContent = "作品載入失敗。";
+  function applyManifest(data, imageUrls) {
+    applySeries(data);
+    render(data.photos || [], data.textBlocks || [], imageUrls);
+  }
+
+  if (new URLSearchParams(location.search).has("preview") && window.parent !== window) {
+    window.addEventListener("message", (event) => {
+      if (event.origin !== location.origin || event.source !== window.parent ||
+          event.data?.type !== "countryside-preview") return;
+      applyManifest(event.data.data, event.data.imageUrls);
     });
+    window.parent.postMessage("countryside-preview-ready", location.origin);
+  } else {
+    fetch("manifest.json")
+      .then((res) => res.json())
+      .then((data) => applyManifest(data))
+      .catch(() => {
+        gallery.textContent = "作品載入失敗。";
+      });
+  }
 })();

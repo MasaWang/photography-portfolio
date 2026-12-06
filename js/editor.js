@@ -32,6 +32,7 @@
 
   let original = null;
   let photos = [];
+  let textBlocks = [];
   let nextId = 1;
   let replaceId = null;
   let dragId = null;
@@ -93,6 +94,13 @@
     original = data;
     seriesFromData(data);
     photos = (data.photos || []).map(photoFromData);
+    textBlocks = (data.textBlocks || []).map((block) => ({
+      id: uid(),
+      after: photos.some((photo) => photo.src === block.after) ? block.after : null,
+      text: block.text || "",
+    }));
+    document.querySelector("[data-add-text]").disabled = false;
+    document.querySelector("[data-preview]").disabled = false;
     render();
   }
 
@@ -112,6 +120,9 @@
       month: fieldMonth.value.trim(),
       lead: fieldLead.value.trim(),
       photographer: fieldPhotographer.value.trim(),
+      textBlocks: textBlocks
+        .filter((block) => block.text.trim())
+        .map(({ after, text }) => ({ after, text: text.trim() })),
       photos: photos.map((photo) => {
         const item = {
           src: photo.src,
@@ -132,6 +143,13 @@
     listEl.replaceChildren();
     syncChrome();
     let pairWrap = null;
+    function appendText(after) {
+      textBlocks.filter((block) => block.after === after).forEach((block) => {
+        pairWrap = null;
+        listEl.appendChild(textBlockEl(block));
+      });
+    }
+    appendText(null);
     photos.forEach((photo, index) => {
       const article = rowEl(photo, index);
       if (photo.layout === "pair") {
@@ -142,14 +160,52 @@
         }
         pairWrap.appendChild(article);
         if (pairWrap.childElementCount === 2) pairWrap = null;
-        return;
+      } else {
+        pairWrap = null;
+        const mod = document.createElement("div");
+        mod.className = "ed-mod ed-mod-" + (photo.layout || "full");
+        mod.appendChild(article);
+        listEl.appendChild(mod);
       }
-      pairWrap = null;
-      const mod = document.createElement("div");
-      mod.className = "ed-mod ed-mod-" + (photo.layout || "full");
-      mod.appendChild(article);
-      listEl.appendChild(mod);
+      appendText(photo.src);
     });
+  }
+
+  function textBlockEl(block) {
+    const section = document.createElement("section");
+    section.className = "ed-text-block";
+    section.dataset.textId = block.id;
+
+    const controls = document.createElement("div");
+    const label = document.createElement("label");
+    label.textContent = "短文位置 ";
+    const position = document.createElement("select");
+    position.add(new Option("第一張照片前", ""));
+    photos.forEach((photo, index) => {
+      position.add(new Option("第 " + (index + 1) + " 張照片後", photo.src));
+    });
+    position.value = block.after || "";
+    position.addEventListener("change", () => {
+      block.after = position.value || null;
+      render();
+      listEl.querySelector('[data-text-id="' + block.id + '"] select').focus();
+    });
+    label.appendChild(position);
+    controls.appendChild(label);
+    controls.appendChild(textButton("移除短文", () => {
+      textBlocks = textBlocks.filter((item) => item !== block);
+      render();
+      document.querySelector("[data-add-text]").focus();
+    }));
+
+    const text = document.createElement("textarea");
+    text.rows = 3;
+    text.placeholder = "在這裡寫一段短文";
+    text.setAttribute("aria-label", "短文內容");
+    text.value = block.text;
+    text.addEventListener("input", () => { block.text = text.value; });
+    section.append(controls, text);
+    return section;
   }
 
   function rowEl(photo, index) {
@@ -289,6 +345,10 @@
     row.appendChild(
       textButton("刪除", () => {
         if (!window.confirm("刪除這張照片？")) return;
+        const previous = photos[photos.indexOf(photo) - 1];
+        textBlocks.filter((block) => block.after === photo.src).forEach((block) => {
+          block.after = previous?.src || null;
+        });
         photos = photos.filter((item) => item.id !== photo.id);
         if (photo.file && photo.preview.startsWith("blob:")) URL.revokeObjectURL(photo.preview);
         render();
@@ -974,6 +1034,34 @@
 
     return new Blob([...locals, ...centrals, end], { type: "application/zip" });
   }
+
+  const preview = document.querySelector(".ed-preview");
+  const previewFrame = preview.querySelector("iframe");
+  const previewModes = preview.querySelectorAll("[data-preview-width]");
+
+  document.querySelector("[data-add-text]").addEventListener("click", () => {
+    const block = { id: uid(), after: photos[0]?.src || null, text: "" };
+    textBlocks.push(block);
+    render();
+    listEl.querySelector('[data-text-id="' + block.id + '"] textarea').focus();
+  });
+
+  document.querySelector("[data-preview]").addEventListener("click", () => {
+    previewFrame.src = "index.html?preview=1";
+    preview.showModal();
+  });
+  window.addEventListener("message", (event) => {
+    if (!preview.open || event.origin !== location.origin ||
+        event.source !== previewFrame.contentWindow || event.data !== "countryside-preview-ready") return;
+    const data = buildManifest();
+    const imageUrls = photos.map((photo) => photo.preview);
+    previewFrame.contentWindow.postMessage({ type: "countryside-preview", data, imageUrls }, location.origin);
+  });
+  previewModes.forEach((button) => button.addEventListener("click", () => {
+    preview.dataset.width = button.dataset.previewWidth;
+    previewModes.forEach((mode) => mode.setAttribute("aria-pressed", String(mode === button)));
+  }));
+  preview.addEventListener("close", () => previewFrame.removeAttribute("src"));
 
   document.querySelector("[data-add]").addEventListener("click", () => addInput.click());
   document.querySelector("[data-zip]").addEventListener("click", () => downloadZip());

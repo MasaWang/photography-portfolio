@@ -31,6 +31,11 @@ python3 -m http.server 5173
    - [Classic token](https://github.com/settings/tokens/new?description=photography-portfolio-editor&scopes=public_repo)：勾 `public_repo`。
    之後可在「設定」改貼或清除。不要把權杖貼到聊天裡。
 
+### 短文與發布前預覽
+
+- 按「新增短文」，輸入內容並選擇要插在哪張照片後方。要把短文放在兩組雙圖之間，選前一組的第二張。短文跟隨所選照片排序，並一起保存到 `manifest.json`。
+- 按「發布前預覽」，切換「桌面」與「手機」，檢查目前的照片、版面、圖說和短文。手機視窗以 390 CSS px 為上限。預覽使用未保存的編輯內容，返回編輯後可再修改或按「保存」。
+
 不必下載 ZIP。設定面板裡仍留著下載 manifest、下載 ZIP、寫入本機資料夾，當備份用。
 
 `layout` 決定該張在頁面上的位置：

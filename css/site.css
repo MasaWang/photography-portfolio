@@ -670,3 +670,11 @@ body.lightbox-open {
     transition: none;
   }
 }
+
+.gallery-text {
+  width: min(100%, 36rem);
+  margin: 1.5rem auto;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
