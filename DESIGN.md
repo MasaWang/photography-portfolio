@@ -410,7 +410,7 @@ components:
 
 **`editor-toolbar`** — 第二列小聲動作（新增／保存／設定／還原）。主動作是「保存」，用 `{colors.chrome-ink}`，其餘 `{colors.chrome-quiet}`。
 
-**`editor-save`** — 設定列，白底、髮絲頂線，不是卡片。第一次保存時展開，貼 GitHub 權杖；ZIP／manifest 只當備份。
+**`editor-save`** — 設定列，白底、髮絲頂線，不是卡片。第一次保存時展開，貼 GitHub 權杖（Fine-grained Contents 讀寫，或 classic `public_repo`）；ZIP／manifest 只當備份。
 
 **`editor-field`** — 透明底、無邊框；焦點時底邊 `{colors.ink}`。placeholder `{colors.line}`。
 

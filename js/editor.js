@@ -518,13 +518,31 @@
     return btoa(binary);
   }
 
+  function canonicalOwner(owner) {
+    if (owner && owner.toLowerCase() === DEFAULT_OWNER.toLowerCase()) return DEFAULT_OWNER;
+    return owner;
+  }
+
+  function normalizeToken(value) {
+    return String(value || "")
+      .replace(/^(bearer|token)\s+/i, "")
+      .replace(/\s+/g, "");
+  }
+
+  function isNetworkError(err) {
+    const text = String((err && err.message) || err || "");
+    return (
+      err && err.name === "TypeError" && /fetch|network|load failed|failed to fetch/i.test(text)
+    ) || /failed to fetch|networkerror|load failed/i.test(text);
+  }
+
   function pagesGuess() {
     const host = (location.hostname || "").toLowerCase();
     const pages = /^([a-z0-9-]+)\.github\.io$/.exec(host);
     if (!pages) return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
     const parts = location.pathname.split("/").filter(Boolean);
     const repo = parts[0] && parts[0] !== "editor.html" ? parts[0] : pages[1] + ".github.io";
-    return { owner: pages[1], repo };
+    return { owner: canonicalOwner(pages[1]), repo };
   }
 
   function readStored() {
@@ -554,10 +572,10 @@
     const stored = readStored() || {};
     const guess = pagesGuess();
     return {
-      owner: stored.owner || guess.owner || DEFAULT_OWNER,
-      repo: stored.repo || guess.repo || DEFAULT_REPO,
+    owner: canonicalOwner(stored.owner || guess.owner || DEFAULT_OWNER),
+    repo: stored.repo || guess.repo || DEFAULT_REPO,
       branch: stored.branch || DEFAULT_BRANCH,
-      token: typeof stored.token === "string" ? stored.token : "",
+      token: normalizeToken(stored.token),
     };
   }
 
@@ -592,9 +610,14 @@
   function persistConfigFromForm() {
     const parsed = parseRepoField(fieldRepo.value);
     const branch = fieldBranch.value.trim() || DEFAULT_BRANCH;
-    const token = fieldToken.value.trim();
+    const token = normalizeToken(fieldToken.value);
     if (!token) throw new Error("請貼上 GitHub 權杖。");
-    const next = { owner: parsed.owner, repo: parsed.repo, branch, token };
+    const next = {
+      owner: canonicalOwner(parsed.owner),
+      repo: parsed.repo,
+      branch,
+      token,
+    };
     writeStored(next);
     return next;
   }
@@ -604,18 +627,23 @@
     if (status === 401) return "權杖無效或已過期。請在設定裡改貼新的。";
     if (status === 403) {
       if (/rate limit/i.test(message)) return "GitHub 次數用完，請稍後再試。";
-      return "權杖沒有寫入權限。請確認這個倉庫的 Contents 是 Read and write。";
+      if (/resource not accessible/i.test(message)) {
+        return "權杖沒有 Contents 寫入權限。Fine-grained 請把 Contents 設成 Read and write（不要留 No access）；或用 classic token 勾 public_repo。";
+      }
+      return "權杖沒有寫入權限。Fine-grained：Contents 選 Read and write。Classic：勾 public_repo。";
     }
-    if (status === 404) return "找不到倉庫或分支。請確認倉庫名稱，以及權杖能存取它。";
+    if (status === 404) {
+      return "權杖看不到這個倉庫。請確認是 MasaWang/photography-portfolio，且 Fine-grained token 的 Repository access 有選它。";
+    }
     if (status === 409 || status === 422) {
-      if (/fast forward|Update is not a fast forward/i.test(message)) {
+      if (/fast forward|Update is not a fast forward|expectedHeadOid/i.test(message)) {
         return "遠端有新的提交。請再按一次保存。";
       }
     }
     return message || "GitHub 回傳 HTTP " + status;
   }
 
-  async function githubJson(cfg, path, options) {
+  async function githubRequest(cfg, path, options) {
     const method = (options && options.method) || "GET";
     const body = options && options.body;
     const headers = {
@@ -624,11 +652,19 @@
       "X-GitHub-Api-Version": "2022-11-28",
     };
     if (body) headers["Content-Type"] = "application/json";
-    const res = await fetch("https://api.github.com" + path, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch("https://api.github.com" + path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      if (isNetworkError(err)) {
+        throw new Error("連不到 GitHub API。請確認網路，或關掉擋 api.github.com 的擴充功能。");
+      }
+      throw err;
+    }
     const text = await res.text();
     let data = null;
     if (text) {
@@ -638,8 +674,13 @@
         data = null;
       }
     }
-    if (!res.ok) throw new Error(githubError(res.status, data));
-    return data;
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  async function githubJson(cfg, path, options) {
+    const result = await githubRequest(cfg, path, options);
+    if (!result.ok) throw new Error(githubError(result.status, result.data));
+    return result.data;
   }
 
   function repoApi(cfg) {
@@ -666,58 +707,139 @@
     return { updates, deletes };
   }
 
-  async function commitToGitHub(cfg, updates, deletes, message) {
-    const base = repoApi(cfg);
-    const refPath = base + "/git/refs/heads/" + encodeURIComponent(cfg.branch);
-    const ref = await githubJson(cfg, refPath);
-    const headSha = ref.object && ref.object.sha;
-    if (!headSha) throw new Error("讀不到分支的最新提交。");
-    const head = await githubJson(cfg, base + "/git/commits/" + headSha);
-    const baseTree = head.tree && head.tree.sha;
-    if (!baseTree) throw new Error("讀不到倉庫目錄。");
+  function contentsUrl(cfg, path) {
+    return repoApi(cfg) + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+  }
 
-    const tree = [];
-    for (let i = 0; i < updates.length; i++) {
-      const file = updates[i];
-      const blob = await githubJson(cfg, base + "/git/blobs", {
-        method: "POST",
-        body: { content: bytesToBase64(file.bytes), encoding: "base64" },
-      });
-      tree.push({
-        path: file.path,
-        mode: "100644",
-        type: "blob",
-        sha: blob.sha,
-      });
+  async function resolveRepoAndAccess(cfg) {
+    const repo = await githubJson(cfg, repoApi(cfg));
+    const owner = canonicalOwner((repo.owner && repo.owner.login) || cfg.owner);
+    const name = repo.name || cfg.repo;
+    const perms = repo.permissions || {};
+    if (perms.push === false) {
+      throw new Error(
+        "權杖沒有寫入權限。Fine-grained：Repository permissions → Contents 選 Read and write（不要留 No access）。Classic：勾 public_repo。"
+      );
     }
-    deletes.forEach((path) => {
-      tree.push({
-        path,
-        mode: "100644",
-        type: "blob",
-        sha: null,
-      });
-    });
+    return {
+      owner,
+      repo: name,
+      branch: cfg.branch || repo.default_branch || DEFAULT_BRANCH,
+    };
+  }
 
-    const nextTree = await githubJson(cfg, base + "/git/trees", {
-      method: "POST",
-      body: { base_tree: baseTree, tree },
-    });
-    if (nextTree.sha === baseTree) return { sha: headSha, unchanged: true };
+  async function headOid(cfg) {
+    const ref = await githubJson(cfg, repoApi(cfg) + "/git/ref/heads/" + encodeURIComponent(cfg.branch));
+    const sha = ref.object && ref.object.sha;
+    if (!sha) throw new Error("讀不到分支的最新提交。");
+    return sha;
+  }
 
-    const commit = await githubJson(cfg, base + "/git/commits", {
+  async function commitViaGraphql(cfg, updates, deletes, message, expectedHeadOid) {
+    const fileChanges = {
+      additions: updates.map((file) => ({
+        path: file.path,
+        contents: bytesToBase64(file.bytes),
+      })),
+    };
+    if (deletes.length) fileChanges.deletions = deletes.map((path) => ({ path }));
+    const payload = await githubJson(cfg, "/graphql", {
       method: "POST",
       body: {
-        message,
-        tree: nextTree.sha,
-        parents: [headSha],
+        query:
+          "mutation ($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+        variables: {
+          input: {
+            branch: {
+              repositoryNameWithOwner: cfg.owner + "/" + cfg.repo,
+              branchName: cfg.branch,
+            },
+            message: { headline: message },
+            fileChanges,
+            expectedHeadOid,
+          },
+        },
       },
     });
-    await githubJson(cfg, refPath, {
-      method: "PATCH",
-      body: { sha: commit.sha },
-    });
-    return { sha: commit.sha, unchanged: false };
+    if (payload.errors && payload.errors.length) {
+      const msg = payload.errors
+        .map((item) => item && item.message)
+        .filter(Boolean)
+        .join(" ");
+      if (/not accessible/i.test(msg)) {
+        throw new Error(
+          "權杖沒有 Contents 寫入權限。Fine-grained：Contents 選 Read and write。Classic：勾 public_repo。"
+        );
+      }
+      if (/expectedHeadOid|stale/i.test(msg)) throw new Error("遠端有新的提交。請再按一次保存。");
+      if (/at least one change|no changes|identical/i.test(msg)) {
+        return { sha: expectedHeadOid, unchanged: true };
+      }
+      throw new Error(msg || "GraphQL 保存失敗");
+    }
+    const sha =
+      payload.data &&
+      payload.data.createCommitOnBranch &&
+      payload.data.createCommitOnBranch.commit &&
+      payload.data.createCommitOnBranch.commit.oid;
+    if (!sha) throw new Error("GitHub 沒有回傳提交。");
+    return { sha, unchanged: false };
+  }
+
+  async function commitViaContents(cfg, updates, deletes, message) {
+    let lastSha = null;
+    const many = updates.length + deletes.length > 1;
+    for (let i = 0; i < updates.length; i++) {
+      const file = updates[i];
+      const current = await githubRequest(cfg, contentsUrl(cfg, file.path) + "?ref=" + encodeURIComponent(cfg.branch));
+      const sha = current.ok ? current.data && current.data.sha : undefined;
+      if (!current.ok && current.status !== 404) {
+        throw new Error(githubError(current.status, current.data));
+      }
+      const result = await githubJson(cfg, contentsUrl(cfg, file.path), {
+        method: "PUT",
+        body: {
+          message: many ? message + "（" + file.path + "）" : message,
+          content: bytesToBase64(file.bytes),
+          branch: cfg.branch,
+          sha,
+        },
+      });
+      lastSha = (result.commit && result.commit.sha) || lastSha;
+    }
+    for (let i = 0; i < deletes.length; i++) {
+      const path = deletes[i];
+      const current = await githubRequest(cfg, contentsUrl(cfg, path) + "?ref=" + encodeURIComponent(cfg.branch));
+      if (!current.ok) continue;
+      const result = await githubJson(cfg, contentsUrl(cfg, path), {
+        method: "DELETE",
+        body: {
+          message: message + "（刪 " + path + "）",
+          branch: cfg.branch,
+          sha: current.data && current.data.sha,
+        },
+      });
+      lastSha = (result.commit && result.commit.sha) || lastSha;
+    }
+    return { sha: lastSha, unchanged: !lastSha };
+  }
+
+  async function commitToGitHub(cfg, updates, deletes, message) {
+    const access = await resolveRepoAndAccess(cfg);
+    cfg = {
+      token: cfg.token,
+      owner: access.owner,
+      repo: access.repo,
+      branch: cfg.branch || access.branch,
+    };
+    const oid = await headOid(cfg);
+    try {
+      return await commitViaGraphql(cfg, updates, deletes, message, oid);
+    } catch (err) {
+      const text = String(err.message || err);
+      if (/沒有 Contents|沒有寫入|權杖無效|權杖看不到|請貼上/.test(text)) throw err;
+      return await commitViaContents(cfg, updates, deletes, message);
+    }
   }
 
   async function commitToGitHubWithRetry(cfg, updates, deletes, message) {
@@ -756,7 +878,7 @@
       setStatus("已保存到 GitHub（" + result.sha.slice(0, 7) + "）。約半分鐘後重新整理作品頁即可看到。");
     } catch (err) {
       const text = String(err.message || err);
-      if (/權杖無效|沒有寫入權限|找不到倉庫|請貼上/.test(text)) setSaveOpen(true);
+      if (/權杖無效|沒有寫入|沒有 Contents|權杖看不到|請貼上|連不到 GitHub/.test(text)) setSaveOpen(true);
       setStatus("保存失敗：" + text);
     } finally {
       saving = false;
@@ -867,7 +989,7 @@
     const cfg = loadConfig();
     if (!cfg.token) {
       setSaveOpen(true);
-      setStatus("第一次保存請貼上 GitHub 權杖，只存在這台瀏覽器。");
+      setStatus("第一次保存請貼上 GitHub 權杖。Fine-grained 的 Contents 必須是 Read and write。");
       fieldToken.focus();
       return;
     }
