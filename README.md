@@ -2,6 +2,8 @@
 
 Wang Hans（MasaWang）的靜態攝影作品集。版面接近 Behance 編輯式專案頁：紙色底、封面圖、標題與資料列、大圖直欄、圖說、深色燈箱。氣質對齊 [Countryside (August 2)](https://www.behance.net/gallery/254309149/Countryside-(-August-2-)) 那類鄉間序列，**沒有使用 Behance 的 CSS，也沒有使用 Hayashi 的照片**。
 
+線上：<https://masawang.github.io/photography-portfolio/>
+
 本地預覽：
 
 ```bash
@@ -10,17 +12,30 @@ python3 -m http.server 5173
 
 然後打開 <http://127.0.0.1:5173>。
 
-## 換成自己的照片
+## 用編輯器換成自己的照片
 
-把 `photos/01.jpg` 到 `photos/12.jpg` 換成自己的作品，檔名保持不變。若要改說明文字，編輯 `manifest.json` 裡對應的 `alt`（或 `title`）。
+編輯器在 **`/editor.html`**，不掛在作品首頁，以免打亂公開畫廊。
+
+1. 用上面的本機伺服器開啟 <http://127.0.0.1:5173/editor.html>（不要直接雙擊檔案，瀏覽器會擋 `manifest.json`）。
+2. 改系列標題、引言；對單張照片改**標題**、**說明**、**版面**。
+3. **新增照片**：按鈕或把檔案拖進頁面下方。
+4. **更換照片**：該張的「更換」。
+5. **排序**：拖左側標記，或用上移／下移。
+6. 匯出（擇一）：
+   - **下載 ZIP**：得到 `countryside-export.zip`，解壓後覆蓋專案根目錄的 `manifest.json` 與 `photos/`。
+   - **下載 manifest**：只改標題、說明、版面或順序、而且沒有換圖時，覆蓋 `manifest.json` 即可。
+   - **寫入本機資料夾**（Chrome / Edge）：選這個網站的根目錄（裡面要有 `index.html`），直接寫入檔案。
+7. 回到 <http://127.0.0.1:5173> 確認作品頁。再 `git` 提交並推送，GitHub Pages 才會更新公開畫廊。
+
+編輯器只在你的瀏覽器裡改稿，**不會**自動改線上檔案。
 
 `layout` 決定該張在頁面上的位置：
 
 - `full`：近全寬（Behance 專案那種左右留白、照片幾乎拉滿視窗）
-- `pair`：與下一張（或上一張）並排；手機改為直向堆疊
+- `pair`：與下一張（或上一張）並排；手機改為直向堆疊。請連續兩張都設成雙圖。
 - `left` / `right`：半寬靠左或靠右插入
 
-署名目前是 Wang Hans / MasaWang，之後可在 `index.html`、`about.html` 改掉。
+署名目前是 Wang Hans / MasaWang，可在編輯器的「署名」或 `about.html` 改掉。
 
 ## 開源樣式來源
 

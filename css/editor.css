@@ -1,0 +1,279 @@
+.editor-page .editor-hero {
+  padding-bottom: 3.2rem;
+}
+
+.editor-page .editor-hero .lead {
+  max-width: 36rem;
+}
+
+.editor-page code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.82em;
+  letter-spacing: 0;
+}
+
+.ed-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.85rem 1.4rem;
+  padding: 1.1rem 0 0.35rem;
+  border-top: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: var(--paper);
+}
+
+.ed-toolbar-left,
+.ed-toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+}
+
+.ed-toolbar button,
+.ed-item button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ed-toolbar button[hidden] {
+  display: none;
+}
+
+.ed-toolbar .ed-primary {
+  color: var(--ink);
+}
+
+.ed-toolbar button:hover,
+.ed-item button:hover {
+  color: var(--soft);
+}
+
+.ed-item button:disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.ed-status {
+  min-height: 1.4rem;
+  margin: 0.35rem 0 0;
+  color: var(--soft);
+  font-size: 0.82rem;
+}
+
+.ed-series,
+.ed-list-wrap {
+  padding-top: 3.4rem;
+}
+
+.ed-series h2,
+.ed-list-wrap h2 {
+  margin: 0;
+  font-family: "Noto Serif TC", "Songti TC", "STSong", serif;
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+}
+
+.ed-series-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem 1.6rem;
+  margin-top: 1.8rem;
+}
+
+.ed-span {
+  grid-column: 1 / -1;
+}
+
+.ed-series label,
+.ed-item label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.editor-page input[type="text"],
+.editor-page textarea,
+.editor-page select {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  padding: 0.35rem 0 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Noto Serif TC", "Songti TC", serif;
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  outline: none;
+  resize: vertical;
+}
+
+.editor-page select {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: transparent;
+}
+
+.editor-page input:focus,
+.editor-page textarea:focus,
+.editor-page select:focus {
+  border-bottom-color: var(--ink);
+}
+
+.ed-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ed-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.ed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3.6rem;
+  margin-top: 2.4rem;
+}
+
+.ed-item {
+  display: grid;
+  grid-template-columns: 1.4rem minmax(0, 1.15fr) minmax(16rem, 0.95fr);
+  gap: 1.25rem 1.6rem;
+  align-items: start;
+}
+
+.ed-handle {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.35rem;
+  color: var(--muted);
+  cursor: grab;
+  user-select: none;
+  letter-spacing: 0.08em;
+  font-size: 0.72rem;
+}
+
+.ed-handle:active {
+  cursor: grabbing;
+}
+
+.ed-item.is-dragging {
+  opacity: 0.45;
+}
+
+.ed-shot {
+  min-width: 0;
+}
+
+.ed-shot img {
+  width: 100%;
+  cursor: default;
+  background: #e7e2d8;
+}
+
+.ed-shot.layout-pair,
+.ed-shot.layout-left,
+.ed-shot.layout-right {
+  width: 58%;
+}
+
+.ed-shot.layout-right {
+  margin-left: auto;
+}
+
+.ed-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.ed-index {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+.ed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  padding-top: 0.35rem;
+}
+
+.ed-badge {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--soft);
+}
+
+.ed-drop {
+  margin: 3.2rem 0 2rem;
+  padding: 2.4rem 1rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+}
+
+.ed-drop.is-over {
+  color: var(--ink);
+  background: rgba(28, 27, 25, 0.03);
+}
+
+.ed-drop p {
+  margin: 0;
+}
+
+@media (max-width: 800px) {
+  .ed-series-grid,
+  .ed-item {
+    grid-template-columns: 1fr;
+  }
+
+  .ed-handle {
+    justify-content: flex-start;
+  }
+
+  .ed-shot.layout-pair,
+  .ed-shot.layout-left,
+  .ed-shot.layout-right {
+    width: 100%;
+  }
+
+  .ed-list-head {
+    flex-direction: column;
+  }
+
+  .ed-toolbar {
+    position: static;
+  }
+}
