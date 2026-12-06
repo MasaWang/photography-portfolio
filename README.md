@@ -19,8 +19,11 @@ python3 -m http.server 5173
 1. 打開編輯器（線上網址，或本機伺服器的 <http://127.0.0.1:5173/editor.html>；不要直接雙擊檔案）。
 2. 改系列標題、引言；把游標移到照片上（手機則直接看到控制列），改**標題**、**說明**、**版面**。
 3. **新增照片**：按鈕或把檔案拖進頁面下方。**更換**、**排序**在該張控制列。
-4. 按 **保存**。第一次會請你貼 GitHub 權杖（Fine-grained，只開這個倉庫的 Contents 讀寫）。權杖只存在這台瀏覽器，送到 `api.github.com`，用來把 `manifest.json`（以及有更換的照片）寫進 `main`。GitHub Pages 約半分鐘後更新公開畫廊。
-5. 權杖在 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens/new) 建立：Repository access 只選 `photography-portfolio`，Permissions → Contents → Read and write。之後可在「設定」改貼或清除。
+4. 按 **保存**。第一次會請你貼 GitHub 權杖。權杖只存在這台瀏覽器，送到 `api.github.com`，用來把 `manifest.json`（以及有更換的照片）寫進 `main`。GitHub Pages 約半分鐘後更新公開畫廊。
+5. 權杖擇一：
+   - [Fine-grained](https://github.com/settings/personal-access-tokens/new)：Resource owner 選你的帳號，Repository access 只選 `photography-portfolio`，**Permissions → Contents → Read and write**（預設 No access 會保存失敗）。
+   - [Classic token](https://github.com/settings/tokens/new?description=photography-portfolio-editor&scopes=public_repo)：勾 `public_repo`。
+   之後可在「設定」改貼或清除。不要把權杖貼到聊天裡。
 
 不必下載 ZIP。設定面板裡仍留著下載 manifest、下載 ZIP、寫入本機資料夾，當備份用。
 

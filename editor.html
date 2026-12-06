@@ -47,7 +47,7 @@
     </header>
     <form class="ed-save" id="ed-save" hidden>
       <p class="ed-save-lead">
-        權杖只存在這台瀏覽器，用來把標題與圖說寫進 GitHub。請用 Fine-grained token，只開這個倉庫的 Contents 讀寫。
+        權杖只存在這台瀏覽器。Fine-grained 只選 photography-portfolio，Contents 必須是 Read and write（預設 No access 會失敗）。Classic token 勾 public_repo 也可以。
       </p>
       <div class="ed-save-fields">
         <label class="ed-save-repo">
@@ -66,7 +66,8 @@
       <div class="ed-save-actions">
         <button type="submit" class="ed-primary">記住並保存</button>
         <button type="button" data-forget>清除權杖</button>
-        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">建立權杖</a>
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Fine-grained</a>
+        <a href="https://github.com/settings/tokens/new?description=photography-portfolio-editor&amp;scopes=public_repo" target="_blank" rel="noopener noreferrer">Classic token</a>
       </div>
       <div class="ed-save-backup">
         <span>備份</span>
