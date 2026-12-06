@@ -18,8 +18,8 @@
   --soft: #6b665e;
   --dim: #9a948c;
   --line: #d8d2c8;
-  --max: 87.5rem;
-  --gutter: clamp(1rem, 3vw, 2.5rem);
+  /* Behance project viewer: photos near the viewport, side margins generous not cramped. */
+  --gutter: clamp(1.25rem, 3.2vw, 5rem);
   --module-gap: clamp(1.75rem, 3.6vw, 2.85rem);
   --pair-gap: 1.15rem;
   --font: "Schibsted Grotesk", "Noto Sans TC", "PingFang TC", "Hiragino Sans GB", sans-serif;
@@ -44,6 +44,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
+  overflow-x: clip;
 }
 
 body {
@@ -95,7 +96,8 @@ a {
 }
 
 .wrap {
-  width: min(var(--max), calc(100% - var(--gutter) * 2));
+  width: calc(100% - var(--gutter) * 2);
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -110,7 +112,7 @@ a {
   width: 100vw;
   max-width: 100vw;
   margin-left: calc(50% - 50vw);
-  padding: 1.15rem max(var(--gutter), calc(50vw - (var(--max) / 2)));
+  padding: 1.15rem var(--gutter);
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   border-bottom: 1px solid transparent;
 }
@@ -279,23 +281,11 @@ a {
 
 .mod-left,
 .mod-right {
-  width: min(50%, 34rem);
+  width: 50%;
 }
 
 .mod-right {
   margin-left: auto;
-}
-
-.mod-full:first-child {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-}
-
-.mod-full:first-child .cap {
-  width: min(var(--max), calc(100% - var(--gutter) * 2));
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .colophon {
@@ -548,20 +538,6 @@ body.lightbox-open {
 
   .mod-left,
   .mod-right {
-    width: 100%;
-  }
-
-  .gallery {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-  }
-
-  .gallery .cap {
-    padding-inline: var(--gutter);
-  }
-
-  .mod-full:first-child .cap {
     width: 100%;
   }
 
