@@ -208,6 +208,11 @@ components:
     textColor: "{colors.body}"
     typography: "{typography.about-body}"
     rounded: "{rounded.none}"
+  editorial:
+    backgroundColor: "transparent"
+    textColor: "{colors.body}"
+    typography: "{typography.about-body}"
+    rounded: "{rounded.none}"
   lightbox:
     backgroundColor: "{colors.void}"
     textColor: "{colors.void-ink}"
@@ -341,7 +346,7 @@ components:
 | `{typography.meta}` | 0.92rem | 400 | 1.5 | 0 | 作者／張數／年份 |
 | `{typography.caption}` | 0.84rem | 400 | 1.5 | 0 | 圖說 |
 | `{typography.mark}` | 0.82rem | 500 | 1 | 0.22em 大寫 | Wang Hans |
-| `{typography.nav}` | 0.92rem | 400 | 1 | 0.01em | 作品／關於 |
+| `{typography.nav}` | 0.92rem | 400 | 1 | 0.01em | 作品／規範／關於 |
 | `{typography.colophon-name}` | 1.55rem | 400 | 1.2 | 0 | 頁尾署名 |
 | `{typography.footer-cap}` | 0.72rem | 400 | 1 | 0.16em 大寫 | Photography／年份 |
 | `{typography.overlay-index}` | 0.82rem | 400 | 1 | 0.16em | 圖上編號 |
@@ -397,6 +402,8 @@ components:
 **`site-footer`** — 兩端大寫小字。
 
 **`about`** — 最大寬 38rem；標題同系列宋體字距；段落 `{colors.body}`，`.quiet` 用 `{colors.muted}`。
+
+**`editorial`** — 作品頁畫廊之後，髮絲頂線。最大寬 38rem；主標同關於頁宋體字距；小標 `{colors.muted}`；段落 `{colors.body}`。正文是 `EDITORIAL.md`。導覽「規範」跳到這一節，不要把編輯器入口放進來。
 
 ### 燈箱
 

@@ -380,6 +380,64 @@ a {
   color: var(--muted);
 }
 
+.editorial {
+  border-top: 1px solid var(--line);
+  padding: clamp(3.2rem, 8vh, 5.2rem) 0 4.4rem;
+  max-width: 38rem;
+  scroll-margin-top: 4.2rem;
+}
+
+.editorial h2 {
+  margin: 0 0 1.6rem;
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+}
+
+.editorial h3 {
+  margin: 2.1rem 0 0.7rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+
+.editorial p {
+  margin: 0 0 1.15rem;
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--body);
+}
+
+.editorial p.quiet {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.editorial a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.editorial a:hover {
+  color: var(--ink);
+}
+
+.editorial code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.86em;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.editorial strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
 .lightbox {
   position: fixed;
   inset: 0;
@@ -594,6 +652,10 @@ body.lightbox-open {
 
   .about {
     padding: 4.2rem 0 5.2rem;
+  }
+
+  .editorial {
+    padding: 3.4rem 0 3.8rem;
   }
 }
 
