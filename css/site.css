@@ -471,29 +471,9 @@ body.lightbox-open {
   overflow: hidden;
 }
 
-/* Editor PR (#2) shares this stylesheet. Keep its toolbar from sitting under the sticky bar. */
+/* Editor chrome lives in editor.css. Keep gallery sticky header off that page. */
 .editor-page .site-header {
-  position: relative;
-  width: auto;
-  max-width: none;
-  margin-left: 0;
-  padding: 1.85rem 0 0;
-  background: transparent;
-  border-bottom: 0;
-}
-
-.editor-page .hero h1,
-.editor-page .hero .en,
-.editor-page .hero .month,
-.editor-page .hero .rule,
-.editor-page .hero .lead {
-  grid-column: 1 / -1;
-}
-
-.editor-page .hero .lead {
-  max-width: 36rem;
-  font-size: 0.95rem;
-  line-height: 1.7;
+  display: none;
 }
 
 @media (max-width: 860px) {

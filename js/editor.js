@@ -48,6 +48,14 @@
     fieldMonth.value = data.month || "";
     fieldPhotographer.value = data.photographer || "";
     fieldLead.value = data.lead || "";
+    syncChrome();
+  }
+
+  function syncChrome() {
+    const titleEl = document.getElementById("ed-chrome-title");
+    if (titleEl) titleEl.textContent = fieldTitle.value.trim() || "未命名";
+    const countEl = document.getElementById("ed-count");
+    if (countEl) countEl.textContent = String(photos.length);
   }
 
   function photoFromData(item) {
@@ -110,8 +118,25 @@
 
   function render() {
     listEl.replaceChildren();
+    syncChrome();
+    let pairWrap = null;
     photos.forEach((photo, index) => {
-      listEl.appendChild(rowEl(photo, index));
+      const article = rowEl(photo, index);
+      if (photo.layout === "pair") {
+        if (!pairWrap) {
+          pairWrap = document.createElement("div");
+          pairWrap.className = "ed-pair";
+          listEl.appendChild(pairWrap);
+        }
+        pairWrap.appendChild(article);
+        if (pairWrap.childElementCount === 2) pairWrap = null;
+        return;
+      }
+      pairWrap = null;
+      const mod = document.createElement("div");
+      mod.className = "ed-mod ed-mod-" + (photo.layout || "full");
+      mod.appendChild(article);
+      listEl.appendChild(mod);
     });
   }
 
@@ -131,15 +156,15 @@
     handle.addEventListener("dragend", onDragEnd);
 
     const shot = document.createElement("div");
-    shot.className = "ed-shot layout-" + (photo.layout || "full");
+    shot.className = "ed-shot";
     const img = document.createElement("img");
     img.src = photo.preview;
     img.alt = photo.alt || photo.title || "";
     img.draggable = false;
     shot.appendChild(img);
 
-    const fields = document.createElement("div");
-    fields.className = "ed-fields";
+    const rail = document.createElement("div");
+    rail.className = "ed-rail";
 
     const indexEl = document.createElement("div");
     indexEl.className = "ed-index";
@@ -147,23 +172,26 @@
     if (photo.dirty) {
       const badge = document.createElement("span");
       badge.className = "ed-badge";
-      badge.textContent = "  已更換";
+      badge.textContent = "已更換";
       indexEl.appendChild(badge);
     }
 
-    fields.appendChild(indexEl);
-    fields.appendChild(labeledInput("標題", "text", photo.title, (value) => {
+    rail.appendChild(indexEl);
+    rail.appendChild(labeledInput("標題", "text", photo.title, (value) => {
       photo.title = value;
     }));
-    fields.appendChild(labeledInput("說明", "text", photo.alt, (value) => {
+    rail.appendChild(labeledInput("說明", "text", photo.alt, (value) => {
       photo.alt = value;
     }));
-    fields.appendChild(layoutSelect(photo));
-    fields.appendChild(actionsEl(photo, index));
+
+    const end = document.createElement("div");
+    end.appendChild(layoutSelect(photo));
+    end.appendChild(actionsEl(photo, index));
+    rail.appendChild(end);
 
     article.appendChild(handle);
     article.appendChild(shot);
-    article.appendChild(fields);
+    article.appendChild(rail);
 
     article.addEventListener("dragover", (event) => onDragOver(event, photo.id));
     article.addEventListener("drop", (event) => onDrop(event, photo.id));
@@ -568,6 +596,8 @@
   dropEl.addEventListener("drop", (event) => {
     addFiles(event.dataTransfer.files);
   });
+
+  fieldTitle.addEventListener("input", syncChrome);
 
   if (window.showDirectoryPicker) writeBtn.hidden = false;
 

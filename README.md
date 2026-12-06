@@ -14,7 +14,7 @@ python3 -m http.server 5173
 
 ## 用編輯器換成自己的照片
 
-編輯器在 **`/editor.html`**，不掛在作品首頁，以免打亂公開畫廊。
+編輯器在 **`/editor.html`**，不掛在作品首頁，以免打亂公開畫廊。版面是 Behance 專案那種白頂欄、近全寬畫布、小聲字級；系列標題就在畫布上改，照片是作品頁同一套全寬／雙圖／靠左／靠右。
 
 1. 用上面的本機伺服器開啟 <http://127.0.0.1:5173/editor.html>（不要直接雙擊檔案，瀏覽器會擋 `manifest.json`）。
 2. 改系列標題、引言；對單張照片改**標題**、**說明**、**版面**。
@@ -46,3 +46,4 @@ python3 -m http.server 5173
 | [Mara Ellis portfolio template](https://github.com/nicolascadet-ops/portfolio-template) | MIT | 專案頁 12 欄標題、wide/left/right 圖版、編號圖說、對話框燈箱 |
 | [Halvorsen / Novpix photography](https://github.com/Novpix/free-html-templates) | MIT | 作者／張數／年份資料列 |
 | [Through The Lens](https://github.com/Vojislav77/gallery-website) | MIT | 鍵盤燈箱、計數、焦點回到原圖 |
+| [120 Shots CMS](https://github.com/paskals/120shots-website) | MIT | 編輯器白頂欄、直欄圖版畫布、拖曳把手、圖下圖說欄 |

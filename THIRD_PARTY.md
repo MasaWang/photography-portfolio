@@ -85,8 +85,49 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## 120 Shots — photo essay CMS
+
+- Source: https://github.com/paskals/120shots-website
+- Used for: white sticky chrome (title + quiet text actions), vertical spread canvas, grab handle on each plate, numbered module, hairline caption field under the photo.
+- Not used: rounded cards, drop shadows, zinc sidebar, `max-w-4xl` column (this editor stays near-full viewport like the published gallery).
+
+MIT License
+
+Copyright (c) 2024 Paskal S
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
 ## Typefaces (SIL Open Font License)
 
 - Schibsted Grotesk — UI chrome
 - Noto Serif TC / Noto Sans TC — Chinese titles and body
 - Cormorant Garamond — English series title
+
+## Looked at, not used
+
+These were searched because they are MIT or Apache-2.0 photography / editor UIs. None matched Behance project chrome (wide canvas, white bar, quiet type) closely enough to copy.
+
+| Project | License | Why not |
+| --- | --- | --- |
+| [KevDoy/mygram-app](https://github.com/KevDoy/mygram-app) | MIT | Instagram admin cards, 640px column, rounded pills |
+| [Abbey-ye/photogrid-studio](https://github.com/Abbey-ye/photogrid-studio) | MIT | Rounded luxury cards and shadows |
+| [nhn/tui.image-editor](https://github.com/nhn/tui.image-editor) | MIT | Pixel canvas editor; too heavy for a static HTML restyle |
+| [marirs/velocty](https://github.com/marirs/velocty) | Apache-2.0 | Full Rust CMS; not a static chrome pattern |
+| [nodemode-dev/formweb](https://github.com/nodemode-dev/formweb) | Apache-2.0 | Visual site builder, not a photography project page |
+| Keegan-20/ImagiFix | *(no LICENSE file)* | Skipped; cannot reuse without a license |
