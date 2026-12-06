@@ -1,30 +1,82 @@
 (function () {
   const gallery = document.getElementById("gallery");
   const lightbox = document.getElementById("lightbox");
-  if (!gallery || !lightbox) return;
+  if (!gallery) return;
+
+  const header = document.querySelector(".site-header");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  if (!lightbox) return;
 
   const stageImg = document.getElementById("lightbox-image");
   const countEl = document.getElementById("lightbox-count");
+  const capEl = document.getElementById("lightbox-cap");
   let photos = [];
   let index = 0;
   let swipeX = null;
+  let opener = null;
 
   const pad = (n) => String(n + 1).padStart(2, "0");
+  const captionOf = (photo) => (photo && (photo.title || photo.alt)) || "";
+
+  function applySeries(data) {
+    const setText = (id, value) => {
+      if (value == null || value === "") return;
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    };
+    setText("series-title", data.title);
+    setText("series-en", data.titleEn);
+    setText("series-month", data.month);
+    setText("series-lead", data.lead);
+    setText("photographer-name", data.photographer);
+    setText("photographer-meta", data.photographer);
+    if (data.title) {
+      document.title = data.title + " — " + (data.photographer || "Wang Hans");
+    }
+  }
+
+  function plate(photo, i) {
+    const figure = document.createElement("figure");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "plate-open";
+    button.dataset.i = String(i);
+    button.setAttribute("aria-label", "放大：" + (captionOf(photo) || "照片 " + pad(i)));
+
+    const img = document.createElement("img");
+    img.src = photo.src;
+    img.alt = captionOf(photo);
+    img.loading = i < 2 ? "eager" : "lazy";
+    img.decoding = "async";
+    button.appendChild(img);
+    button.addEventListener("click", () => open(i, button));
+    figure.appendChild(button);
+
+    const cap = document.createElement("figcaption");
+    cap.className = "cap";
+    const num = document.createElement("span");
+    num.className = "n";
+    num.textContent = pad(i);
+    cap.appendChild(num);
+    cap.appendChild(document.createTextNode(captionOf(photo)));
+    figure.appendChild(cap);
+    return figure;
+  }
 
   function render(list) {
     photos = list;
     gallery.replaceChildren();
     let pair = null;
+    const count = document.getElementById("photo-count");
+    if (count) count.textContent = String(list.length);
 
     list.forEach((photo, i) => {
-      const figure = document.createElement("figure");
-      const img = document.createElement("img");
-      img.src = photo.src;
-      img.alt = photo.alt || "";
-      img.loading = i < 2 ? "eager" : "lazy";
-      img.decoding = "async";
-      img.addEventListener("click", () => open(i));
-      figure.appendChild(img);
+      const figure = plate(photo, i);
 
       if (photo.layout === "pair") {
         if (!pair) {
@@ -45,26 +97,39 @@
     });
   }
 
-  function open(i) {
+  function isOpen() {
+    return lightbox.open || lightbox.classList.contains("is-open");
+  }
+
+  function open(i, from) {
     index = i;
+    opener = from || null;
     update();
-    lightbox.hidden = false;
     lightbox.classList.add("is-open");
     document.body.classList.add("lightbox-open");
+    if (typeof lightbox.showModal === "function") {
+      if (!lightbox.open) lightbox.showModal();
+    } else {
+      lightbox.hidden = false;
+    }
   }
 
   function close() {
     lightbox.classList.remove("is-open");
-    lightbox.hidden = true;
     document.body.classList.remove("lightbox-open");
+    if (typeof lightbox.close === "function" && lightbox.open) lightbox.close();
+    else lightbox.hidden = true;
+    if (opener && typeof opener.focus === "function") opener.focus();
+    opener = null;
   }
 
   function update() {
     const photo = photos[index];
     if (!photo) return;
     stageImg.src = photo.src;
-    stageImg.alt = photo.alt || "";
+    stageImg.alt = captionOf(photo);
     countEl.textContent = pad(index) + " / " + String(photos.length).padStart(2, "0");
+    if (capEl) capEl.textContent = captionOf(photo);
   }
 
   function step(delta) {
@@ -77,10 +142,16 @@
     if (
       event.target === lightbox ||
       event.target.classList.contains("lightbox-stage") ||
-      event.target.hasAttribute("data-close")
+      event.target.closest("[data-close]")
     ) {
       close();
     }
+  });
+  lightbox.addEventListener("close", () => {
+    lightbox.classList.remove("is-open");
+    document.body.classList.remove("lightbox-open");
+    if (opener && typeof opener.focus === "function") opener.focus();
+    opener = null;
   });
   lightbox.querySelector("[data-prev]").addEventListener("click", (event) => {
     event.stopPropagation();
@@ -92,7 +163,7 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (!lightbox.classList.contains("is-open")) return;
+    if (!isOpen()) return;
     if (event.key === "Escape") close();
     if (event.key === "ArrowLeft") step(-1);
     if (event.key === "ArrowRight") step(1);
@@ -119,7 +190,10 @@
 
   fetch("manifest.json")
     .then((res) => res.json())
-    .then((data) => render(data.photos || []))
+    .then((data) => {
+      applySeries(data);
+      render(data.photos || []);
+    })
     .catch(() => {
       gallery.textContent = "作品載入失敗。";
     });
