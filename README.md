@@ -14,20 +14,15 @@ python3 -m http.server 5173
 
 ## 用編輯器換成自己的照片
 
-編輯器在 **`/editor.html`**，不掛在作品首頁，以免打亂公開畫廊。版面是 Behance 專案那種白頂欄、近全寬畫布、小聲字級；系列標題就在畫布上改，照片是作品頁同一套全寬／雙圖／靠左／靠右。單張的標題、說明、版面與排序疊在圖上的控制列，不是圖下的表單。
+編輯器在 **`/editor.html`**，不掛在作品首頁，以免打亂公開畫廊。線上也可直接打開：<https://masawang.github.io/photography-portfolio/editor.html>。版面是 Behance 專案那種白頂欄、近全寬畫布、小聲字級；系列標題就在畫布上改，照片是作品頁同一套全寬／雙圖／靠左／靠右。單張的標題、說明、版面與排序疊在圖上的控制列，不是圖下的表單。
 
-1. 用上面的本機伺服器開啟 <http://127.0.0.1:5173/editor.html>（不要直接雙擊檔案，瀏覽器會擋 `manifest.json`）。
+1. 打開編輯器（線上網址，或本機伺服器的 <http://127.0.0.1:5173/editor.html>；不要直接雙擊檔案）。
 2. 改系列標題、引言；把游標移到照片上（手機則直接看到控制列），改**標題**、**說明**、**版面**。
-3. **新增照片**：按鈕或把檔案拖進頁面下方。
-4. **更換照片**：該張控制列的「更換」。
-5. **排序**：拖控制列左側標記，或用上移／下移。
-6. 匯出（擇一）：
-   - **下載 ZIP**：得到 `countryside-export.zip`，解壓後覆蓋專案根目錄的 `manifest.json` 與 `photos/`。
-   - **下載 manifest**：只改標題、說明、版面或順序、而且沒有換圖時，覆蓋 `manifest.json` 即可。
-   - **寫入本機資料夾**（Chrome / Edge）：選這個網站的根目錄（裡面要有 `index.html`），直接寫入檔案。
-7. 回到 <http://127.0.0.1:5173> 確認作品頁。再 `git` 提交並推送，GitHub Pages 才會更新公開畫廊。
+3. **新增照片**：按鈕或把檔案拖進頁面下方。**更換**、**排序**在該張控制列。
+4. 按 **保存**。第一次會請你貼 GitHub 權杖（Fine-grained，只開這個倉庫的 Contents 讀寫）。權杖只存在這台瀏覽器，送到 `api.github.com`，用來把 `manifest.json`（以及有更換的照片）寫進 `main`。GitHub Pages 約半分鐘後更新公開畫廊。
+5. 權杖在 [Fine-grained personal access tokens](https://github.com/settings/personal-access-tokens/new) 建立：Repository access 只選 `photography-portfolio`，Permissions → Contents → Read and write。之後可在「設定」改貼或清除。
 
-編輯器只在你的瀏覽器裡改稿，**不會**自動改線上檔案。
+不必下載 ZIP。設定面板裡仍留著下載 manifest、下載 ZIP、寫入本機資料夾，當備份用。
 
 `layout` 決定該張在頁面上的位置：
 

@@ -5,6 +5,17 @@
   const replaceInput = document.getElementById("replace-file");
   const dropEl = document.getElementById("ed-drop");
   const writeBtn = document.querySelector("[data-write]");
+  const saveBtn = document.querySelector("[data-save]");
+  const setupBtn = document.querySelector("[data-setup]");
+  const saveForm = document.getElementById("ed-save");
+  const fieldRepo = document.getElementById("field-repo");
+  const fieldBranch = document.getElementById("field-branch");
+  const fieldToken = document.getElementById("field-token");
+
+  const SAVE_KEY = "wh-editor-github";
+  const DEFAULT_OWNER = "MasaWang";
+  const DEFAULT_REPO = "photography-portfolio";
+  const DEFAULT_BRANCH = "main";
 
   const fieldTitle = document.getElementById("field-title");
   const fieldTitleEn = document.getElementById("field-title-en");
@@ -25,16 +36,17 @@
   let replaceId = null;
   let dragId = null;
   let statusTimer = null;
+  let saving = false;
 
   const pad = (n) => String(n).padStart(2, "0");
 
-  function setStatus(message) {
+  function setStatus(message, hold) {
     statusEl.textContent = message || "";
     clearTimeout(statusTimer);
-    if (message) {
+    if (message && !hold) {
       statusTimer = setTimeout(() => {
         if (statusEl.textContent === message) statusEl.textContent = "";
-      }, 8000);
+      }, 12000);
     }
   }
 
@@ -344,7 +356,7 @@
       });
     });
     render();
-    setStatus("已新增 " + files.length + " 張。記得下載 ZIP 或寫入資料夾。");
+    setStatus("已新增 " + files.length + " 張。按「保存」會一併寫進網站。");
   }
 
   async function replaceWith(file) {
@@ -358,7 +370,7 @@
     photo.dirty = true;
     if (!/\.jpe?g$/i.test(photo.src)) photo.src = photo.src.replace(/\.[^.]+$/, ".jpg");
     render();
-    setStatus("已更換照片。匯出時會寫入 " + photo.src + "。");
+    setStatus("已更換照片。按「保存」會上傳 " + photo.src + "。");
   }
 
   function downloadBlob(blob, filename) {
@@ -434,7 +446,7 @@
   }
 
   async function downloadZip() {
-    setStatus("正在打包…");
+      setStatus("正在打包…", true);
     try {
       const files = await collectFiles();
       const blob = zipStore(files);
@@ -451,14 +463,14 @@
     const dirty = photos.some((photo) => photo.dirty);
     setStatus(
       dirty
-        ? "已下載 manifest.json。有更換或新增的照片，請再用「下載 ZIP」或「寫入本機資料夾」。"
-        : "已下載 manifest.json。若只改標題、說明、版面或順序，覆蓋這個檔即可。"
+        ? "已下載 manifest.json。有更換或新增的照片，請按「保存」或再用「下載 ZIP」。"
+        : "已下載 manifest.json。公開畫廊請改按「保存」。"
     );
   }
 
   async function writeToFolder() {
     if (!window.showDirectoryPicker) {
-      setStatus("這個瀏覽器不支援寫入資料夾，請改用下載 ZIP。");
+      setStatus("這個瀏覽器不支援寫入資料夾，請用「保存」或下載 ZIP。");
       return;
     }
     try {
@@ -468,7 +480,7 @@
         setStatus("請選擇網站根目錄（裡面要有 index.html）。");
         return;
       }
-      setStatus("正在寫入…");
+      setStatus("正在寫入…", true);
       await writeFile(dir, "manifest.json", utf8Bytes(manifestText()));
       const photosDir = await dir.getDirectoryHandle("photos", { create: true });
       for (const photo of photos) {
@@ -476,7 +488,7 @@
         const name = photo.src.replace(/^photos\//, "");
         await writeFile(photosDir, name, new Uint8Array(await blob.arrayBuffer()));
       }
-      setStatus("已寫入本機資料夾。重新整理作品頁即可預覽，再 git 提交並推送。");
+      setStatus("已寫入本機資料夾。公開畫廊請改按「保存」，或自行 git 推送。");
     } catch (err) {
       if (err && err.name === "AbortError") {
         setStatus("已取消。");
@@ -495,6 +507,262 @@
 
   function utf8Bytes(text) {
     return new TextEncoder().encode(text);
+  }
+
+  function bytesToBase64(bytes) {
+    const chunk = 0x8000;
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function pagesGuess() {
+    const host = (location.hostname || "").toLowerCase();
+    const pages = /^([a-z0-9-]+)\.github\.io$/.exec(host);
+    if (!pages) return { owner: DEFAULT_OWNER, repo: DEFAULT_REPO };
+    const parts = location.pathname.split("/").filter(Boolean);
+    const repo = parts[0] && parts[0] !== "editor.html" ? parts[0] : pages[1] + ".github.io";
+    return { owner: pages[1], repo };
+  }
+
+  function readStored() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return data && typeof data === "object" ? data : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeStored(data) {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        owner: data.owner,
+        repo: data.repo,
+        branch: data.branch,
+        token: data.token,
+      })
+    );
+  }
+
+  function loadConfig() {
+    const stored = readStored() || {};
+    const guess = pagesGuess();
+    return {
+      owner: stored.owner || guess.owner || DEFAULT_OWNER,
+      repo: stored.repo || guess.repo || DEFAULT_REPO,
+      branch: stored.branch || DEFAULT_BRANCH,
+      token: typeof stored.token === "string" ? stored.token : "",
+    };
+  }
+
+  function parseRepoField(value) {
+    const raw = (value || "")
+      .trim()
+      .replace(/^https?:\/\/github\.com\//i, "")
+      .replace(/\.git$/, "");
+    const parts = raw.split("/").filter(Boolean);
+    if (parts.length < 2) {
+      throw new Error("倉庫請填 owner/repo，例如 MasaWang/photography-portfolio");
+    }
+    return { owner: parts[0], repo: parts[1] };
+  }
+
+  function fillSaveForm() {
+    const cfg = loadConfig();
+    fieldRepo.value = cfg.owner + "/" + cfg.repo;
+    fieldBranch.value = cfg.branch;
+    fieldToken.value = cfg.token;
+  }
+
+  function setSaveOpen(open) {
+    saveForm.hidden = !open;
+    setupBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      fillSaveForm();
+      saveForm.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function persistConfigFromForm() {
+    const parsed = parseRepoField(fieldRepo.value);
+    const branch = fieldBranch.value.trim() || DEFAULT_BRANCH;
+    const token = fieldToken.value.trim();
+    if (!token) throw new Error("請貼上 GitHub 權杖。");
+    const next = { owner: parsed.owner, repo: parsed.repo, branch, token };
+    writeStored(next);
+    return next;
+  }
+
+  function githubError(status, data) {
+    const message = data && typeof data.message === "string" ? data.message : "";
+    if (status === 401) return "權杖無效或已過期。請在設定裡改貼新的。";
+    if (status === 403) {
+      if (/rate limit/i.test(message)) return "GitHub 次數用完，請稍後再試。";
+      return "權杖沒有寫入權限。請確認這個倉庫的 Contents 是 Read and write。";
+    }
+    if (status === 404) return "找不到倉庫或分支。請確認倉庫名稱，以及權杖能存取它。";
+    if (status === 409 || status === 422) {
+      if (/fast forward|Update is not a fast forward/i.test(message)) {
+        return "遠端有新的提交。請再按一次保存。";
+      }
+    }
+    return message || "GitHub 回傳 HTTP " + status;
+  }
+
+  async function githubJson(cfg, path, options) {
+    const method = (options && options.method) || "GET";
+    const body = options && options.body;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: "Bearer " + cfg.token,
+      "X-GitHub-Api-Version": "2022-11-28",
+    };
+    if (body) headers["Content-Type"] = "application/json";
+    const res = await fetch("https://api.github.com" + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let data = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        data = null;
+      }
+    }
+    if (!res.ok) throw new Error(githubError(res.status, data));
+    return data;
+  }
+
+  function repoApi(cfg) {
+    return "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo);
+  }
+
+  async function collectSavePayload() {
+    const updates = [{ path: "manifest.json", bytes: utf8Bytes(manifestText()) }];
+    const dirtyPhotos = photos.filter((photo) => photo.dirty || photo.file);
+    for (let i = 0; i < dirtyPhotos.length; i++) {
+      const photo = dirtyPhotos[i];
+      setStatus("正在準備 " + photo.src + "…", true);
+      const blob = await photoBlob(photo);
+      updates.push({
+        path: photo.src,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+      });
+    }
+    const current = new Set(photos.map((photo) => photo.src));
+    const deletes = [];
+    ((original && original.photos) || []).forEach((item) => {
+      if (item.src && !current.has(item.src)) deletes.push(item.src);
+    });
+    return { updates, deletes };
+  }
+
+  async function commitToGitHub(cfg, updates, deletes, message) {
+    const base = repoApi(cfg);
+    const refPath = base + "/git/refs/heads/" + encodeURIComponent(cfg.branch);
+    const ref = await githubJson(cfg, refPath);
+    const headSha = ref.object && ref.object.sha;
+    if (!headSha) throw new Error("讀不到分支的最新提交。");
+    const head = await githubJson(cfg, base + "/git/commits/" + headSha);
+    const baseTree = head.tree && head.tree.sha;
+    if (!baseTree) throw new Error("讀不到倉庫目錄。");
+
+    const tree = [];
+    for (let i = 0; i < updates.length; i++) {
+      const file = updates[i];
+      const blob = await githubJson(cfg, base + "/git/blobs", {
+        method: "POST",
+        body: { content: bytesToBase64(file.bytes), encoding: "base64" },
+      });
+      tree.push({
+        path: file.path,
+        mode: "100644",
+        type: "blob",
+        sha: blob.sha,
+      });
+    }
+    deletes.forEach((path) => {
+      tree.push({
+        path,
+        mode: "100644",
+        type: "blob",
+        sha: null,
+      });
+    });
+
+    const nextTree = await githubJson(cfg, base + "/git/trees", {
+      method: "POST",
+      body: { base_tree: baseTree, tree },
+    });
+    if (nextTree.sha === baseTree) return { sha: headSha, unchanged: true };
+
+    const commit = await githubJson(cfg, base + "/git/commits", {
+      method: "POST",
+      body: {
+        message,
+        tree: nextTree.sha,
+        parents: [headSha],
+      },
+    });
+    await githubJson(cfg, refPath, {
+      method: "PATCH",
+      body: { sha: commit.sha },
+    });
+    return { sha: commit.sha, unchanged: false };
+  }
+
+  async function commitToGitHubWithRetry(cfg, updates, deletes, message) {
+    try {
+      return await commitToGitHub(cfg, updates, deletes, message);
+    } catch (err) {
+      if (/再按一次保存/.test(String(err.message || err))) {
+        return await commitToGitHub(cfg, updates, deletes, message);
+      }
+      throw err;
+    }
+  }
+
+  async function saveToGitHub(cfg) {
+    if (saving) return;
+    saving = true;
+    saveBtn.disabled = true;
+    const submitBtn = saveForm.querySelector("[type='submit']");
+    if (submitBtn) submitBtn.disabled = true;
+    setStatus("正在保存…", true);
+    try {
+      const payload = await collectSavePayload();
+      const hasPhotos = payload.updates.length > 1 || payload.deletes.length > 0;
+      const message = hasPhotos ? "編輯器：更新作品" : "編輯器：更新標題與圖說";
+      const result = await commitToGitHubWithRetry(cfg, payload.updates, payload.deletes, message);
+      if (result.unchanged) {
+        setStatus("跟網站上的內容相同，沒有新的提交。");
+        return;
+      }
+      original = buildManifest();
+      photos.forEach((photo) => {
+        photo.dirty = false;
+      });
+      render();
+      setSaveOpen(false);
+      setStatus("已保存到 GitHub（" + result.sha.slice(0, 7) + "）。約半分鐘後重新整理作品頁即可看到。");
+    } catch (err) {
+      const text = String(err.message || err);
+      if (/權杖無效|沒有寫入權限|找不到倉庫|請貼上/.test(text)) setSaveOpen(true);
+      setStatus("保存失敗：" + text);
+    } finally {
+      saving = false;
+      saveBtn.disabled = false;
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 
   const CRC_TABLE = (function () {
@@ -590,11 +858,39 @@
   document.querySelector("[data-manifest]").addEventListener("click", () => downloadManifest());
   document.querySelector("[data-reset]").addEventListener("click", () => {
     if (!original) return;
-    if (!window.confirm("還原成目前網站上的內容？未匯出的修改會消失。")) return;
+    if (!window.confirm("還原成目前網站上的內容？未保存的修改會消失。")) return;
     loadFromData(original);
     setStatus("已還原。");
   });
   writeBtn.addEventListener("click", () => writeToFolder());
+  saveBtn.addEventListener("click", () => {
+    const cfg = loadConfig();
+    if (!cfg.token) {
+      setSaveOpen(true);
+      setStatus("第一次保存請貼上 GitHub 權杖，只存在這台瀏覽器。");
+      fieldToken.focus();
+      return;
+    }
+    saveToGitHub(cfg);
+  });
+  setupBtn.addEventListener("click", () => {
+    setSaveOpen(saveForm.hidden);
+  });
+  saveForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    try {
+      saveToGitHub(persistConfigFromForm());
+    } catch (err) {
+      setStatus(err.message || String(err));
+    }
+  });
+  document.querySelector("[data-forget]").addEventListener("click", () => {
+    const cfg = loadConfig();
+    cfg.token = "";
+    writeStored(cfg);
+    fieldToken.value = "";
+    setStatus("已清除這台瀏覽器裡的權杖。");
+  });
 
   addInput.addEventListener("change", () => {
     addFiles(addInput.files);

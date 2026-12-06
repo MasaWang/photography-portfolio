@@ -246,6 +246,11 @@ components:
     textColor: "{colors.muted}"
     typography: "{typography.caption}"
     rounded: "{rounded.none}"
+  editor-save:
+    backgroundColor: "{colors.chrome}"
+    textColor: "{colors.chrome-quiet}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.none}"
 ---
 
 # 田園／Countryside — DESIGN.md
@@ -403,7 +408,9 @@ components:
 
 **`editor-chrome`** — 白黏頂，髮絲底邊。左：署名 + 系列名；右：導覽。
 
-**`editor-toolbar`** — 第二列小聲動作（新增／寫入／manifest／ZIP／還原）。主動作 `{colors.chrome-ink}`，其餘 `{colors.chrome-quiet}`。
+**`editor-toolbar`** — 第二列小聲動作（新增／保存／設定／還原）。主動作是「保存」，用 `{colors.chrome-ink}`，其餘 `{colors.chrome-quiet}`。
+
+**`editor-save`** — 設定列，白底、髮絲頂線，不是卡片。第一次保存時展開，貼 GitHub 權杖；ZIP／manifest 只當備份。
 
 **`editor-field`** — 透明底、無邊框；焦點時底邊 `{colors.ink}`。placeholder `{colors.line}`。
 
