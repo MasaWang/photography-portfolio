@@ -145,6 +145,23 @@
     article.className = "ed-item";
     article.dataset.id = photo.id;
 
+    const shot = document.createElement("div");
+    shot.className = "ed-shot";
+
+    const img = document.createElement("img");
+    img.src = photo.preview;
+    img.alt = photo.alt || photo.title || "";
+    img.draggable = false;
+    shot.appendChild(img);
+
+    const bar = document.createElement("div");
+    bar.className = "ed-bar";
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "照片 " + pad(index + 1));
+
+    const start = document.createElement("div");
+    start.className = "ed-bar-start";
+
     const handle = document.createElement("span");
     handle.className = "ed-handle";
     handle.draggable = true;
@@ -155,43 +172,43 @@
     handle.addEventListener("dragstart", (event) => onDragStart(event, photo.id));
     handle.addEventListener("dragend", onDragEnd);
 
-    const shot = document.createElement("div");
-    shot.className = "ed-shot";
-    const img = document.createElement("img");
-    img.src = photo.preview;
-    img.alt = photo.alt || photo.title || "";
-    img.draggable = false;
-    shot.appendChild(img);
-
-    const rail = document.createElement("div");
-    rail.className = "ed-rail";
-
-    const indexEl = document.createElement("div");
+    const indexEl = document.createElement("span");
     indexEl.className = "ed-index";
     indexEl.textContent = pad(index + 1);
+
+    start.appendChild(handle);
+    start.appendChild(indexEl);
     if (photo.dirty) {
       const badge = document.createElement("span");
       badge.className = "ed-badge";
       badge.textContent = "已更換";
-      indexEl.appendChild(badge);
+      start.appendChild(badge);
     }
-
-    rail.appendChild(indexEl);
-    rail.appendChild(labeledInput("標題", "text", photo.title, (value) => {
-      photo.title = value;
-    }));
-    rail.appendChild(labeledInput("說明", "text", photo.alt, (value) => {
-      photo.alt = value;
-    }));
+    start.appendChild(layoutSelect(photo));
 
     const end = document.createElement("div");
-    end.appendChild(layoutSelect(photo));
+    end.className = "ed-bar-end";
     end.appendChild(actionsEl(photo, index));
-    rail.appendChild(end);
 
-    article.appendChild(handle);
+    bar.appendChild(start);
+    bar.appendChild(end);
+
+    const cap = document.createElement("div");
+    cap.className = "ed-cap";
+    cap.appendChild(
+      overlayField("標題", photo.title, "標題", (value) => {
+        photo.title = value;
+      })
+    );
+    cap.appendChild(
+      overlayField("說明", photo.alt, "說明", (value) => {
+        photo.alt = value;
+      })
+    );
+
+    shot.appendChild(bar);
+    shot.appendChild(cap);
     article.appendChild(shot);
-    article.appendChild(rail);
 
     article.addEventListener("dragover", (event) => onDragOver(event, photo.id));
     article.addEventListener("drop", (event) => onDrop(event, photo.id));
@@ -199,21 +216,28 @@
     return article;
   }
 
-  function labeledInput(labelText, type, value, onChange) {
+  function overlayField(labelText, value, placeholder, onChange) {
     const label = document.createElement("label");
-    label.append(labelText);
+    const sr = document.createElement("span");
+    sr.className = "ed-sr";
+    sr.textContent = labelText;
     const input = document.createElement("input");
-    input.type = type;
+    input.type = "text";
     input.value = value;
+    input.placeholder = placeholder;
     input.autocomplete = "off";
     input.addEventListener("input", () => onChange(input.value));
+    label.appendChild(sr);
     label.appendChild(input);
     return label;
   }
 
   function layoutSelect(photo) {
     const label = document.createElement("label");
-    label.append("版面");
+    label.className = "ed-layout";
+    const sr = document.createElement("span");
+    sr.className = "ed-sr";
+    sr.textContent = "版面";
     const select = document.createElement("select");
     LAYOUTS.forEach((option) => {
       const el = document.createElement("option");
@@ -226,6 +250,7 @@
       photo.layout = select.value;
       render();
     });
+    label.appendChild(sr);
     label.appendChild(select);
     return label;
   }
