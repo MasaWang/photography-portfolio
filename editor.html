@@ -95,35 +95,14 @@
             <span class="ed-sr">English</span>
             <input id="field-title-en" type="text" autocomplete="off" placeholder="Countryside" />
           </label>
-          <label class="ed-field-month">
-            <span class="ed-sr">月份</span>
-            <input id="field-month" type="text" autocomplete="off" placeholder="August" />
-          </label>
-          <div class="rule" aria-hidden="true"></div>
-          <dl class="project-meta">
-            <div>
-              <dt>作者</dt>
-              <dd>
-                <label>
-                  <span class="ed-sr">署名</span>
-                  <input id="field-photographer" type="text" autocomplete="off" placeholder="Wang Hans" />
-                </label>
-              </dd>
-            </div>
-            <div>
-              <dt>張數</dt>
-              <dd id="ed-count">0</dd>
-            </div>
-            <div>
-              <dt>年份</dt>
-              <dd>2026</dd>
-            </div>
-          </dl>
+        </section>
+
+        <div class="project-opening">
           <label class="ed-field-lead">
             <span class="ed-sr">引言</span>
             <textarea id="field-lead" rows="2" placeholder="日常的路、瓦、電線，以及沒有事件的午後。"></textarea>
           </label>
-        </section>
+        </div>
 
         <section class="ed-list-wrap" aria-labelledby="photos-heading">
           <h2 id="photos-heading" class="ed-sr">照片</h2>
@@ -131,6 +110,24 @@
           <div class="ed-drop" id="ed-drop">
             <p>將照片拖放到這裡新增，或點工具列「新增照片」</p>
           </div>
+        </section>
+        <section class="colophon project-end" aria-label="作者與專案資料">
+          <div>
+            <p class="name" id="ed-photographer-name">Wang Hans</p>
+            <p class="handle">MasaWang</p>
+            <p class="note">現為占位照片，之後替換成自己的作品。版面接近 Behance 專案頁的編輯式直欄，不是複製該站樣式或他人照片。</p>
+          </div>
+          <dl class="project-meta">
+            <div>
+              <dt>作者</dt>
+              <dd><input id="field-photographer" type="text" aria-label="署名" autocomplete="off" placeholder="Wang Hans" /></dd>
+            </div>
+            <div>
+              <dt>日期</dt>
+              <dd class="ed-date"><input id="field-month" type="text" aria-label="月份" autocomplete="off" placeholder="August" /> <span>2026</span></dd>
+            </div>
+            <div><dt>張數</dt><dd id="ed-count">0</dd></div>
+          </dl>
         </section>
       </main>
 

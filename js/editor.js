@@ -67,6 +67,7 @@
   function syncChrome() {
     const titleEl = document.getElementById("ed-chrome-title");
     if (titleEl) titleEl.textContent = fieldTitle.value.trim() || "未命名";
+    document.getElementById("ed-photographer-name").textContent = fieldPhotographer.value.trim();
     const countEl = document.getElementById("ed-count");
     if (countEl) countEl.textContent = String(photos.length);
   }
@@ -1129,6 +1130,7 @@
   });
 
   fieldTitle.addEventListener("input", syncChrome);
+  fieldPhotographer.addEventListener("input", syncChrome);
 
   if (window.showDirectoryPicker) writeBtn.hidden = false;
 

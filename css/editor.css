@@ -308,26 +308,13 @@
 }
 
 .ed-project .ed-field-title,
-.ed-project .ed-field-en,
-.ed-project .ed-field-month {
+.ed-project .ed-field-en {
   display: block;
+  grid-column: 1 / -1;
   min-width: 0;
 }
 
-.ed-project .ed-field-title {
-  grid-column: 1 / -1;
-}
-
-.ed-project .ed-field-en,
-.ed-project .ed-field-month {
-  grid-column: 1 / -1;
-}
-
-.ed-project .ed-field-lead {
-  grid-column: 6 / 13;
-  margin: 1.7rem 0 0;
-  min-width: 0;
-}
+.ed-field-lead { display: block; }
 
 .editor-page input[type="text"],
 .editor-page input[type="password"],
@@ -371,20 +358,13 @@
   text-transform: uppercase;
 }
 
-.ed-project #field-month {
-  margin-top: 0.7rem;
-  font-size: 0.78rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
+.ed-date {
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
 }
 
-.ed-project .project-meta input {
-  font-size: 0.92rem;
-  letter-spacing: 0;
-}
-
-.ed-project #field-lead {
+.project-opening #field-lead {
   max-width: 34rem;
   font-size: clamp(1.05rem, 1.7vw, 1.28rem);
   line-height: 1.45;
@@ -394,7 +374,7 @@
 }
 
 .ed-project input::placeholder,
-.ed-project textarea::placeholder {
+.project-opening textarea::placeholder {
   color: var(--line);
 }
 
@@ -622,13 +602,6 @@
 
 .ed-drop p {
   margin: 0;
-}
-
-@media (max-width: 860px) {
-  .ed-project .ed-field-lead {
-    grid-column: 1 / -1;
-    margin-top: 1.2rem;
-  }
 }
 
 @media (max-width: 800px) {
