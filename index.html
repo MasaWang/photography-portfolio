@@ -20,6 +20,7 @@
         <a class="mark" href="index.html">Wang Hans</a>
         <nav class="nav" aria-label="主要">
           <a href="index.html" aria-current="page">作品</a>
+          <a href="#editorial">規範</a>
           <a href="about.html">關於</a>
         </nav>
       </header>
@@ -48,6 +49,46 @@
         </section>
 
         <div id="gallery" class="gallery"></div>
+
+        <section class="editorial" id="editorial" aria-labelledby="editorial-title">
+          <h2 id="editorial-title">編輯規範</h2>
+          <p class="quiet">
+            《田園 / Countryside》的選片、版面、輸出與驗收。原文
+            <a href="https://github.com/MasaWang/photography-portfolio/blob/main/EDITORIAL.md">EDITORIAL.md</a>。
+          </p>
+
+          <h3>1. 選片與排序</h3>
+          <p>
+            每個系列圍繞一個主題。《田園》以鄉間日常為主，從道路與瓦屋開場，接著穿插巷弄、候車亭、水渠與行人。首張選構圖清楚、縮小後仍能辨識主體的照片。中段交替安排遠景與局部，結尾留一張安靜的畫面。同一取景有多個版本時，保留一張，整組的色調與反差以連續瀏覽時是否協調為準。
+          </p>
+
+          <h3>2. 版面與文字</h3>
+          <p>
+            封面可獨立橫裁，內頁優先保留原始比例。重要照片用全寬 <code>full</code>，有呼應關係的兩張用
+            <code>pair</code>，細節照可用 <code>left</code> 或 <code>right</code>。並排圖在手機上會上下堆疊，編排時要一起檢查直向閱讀的順序。系列用一個主標和一段短引。圖說補充地點、年份或拍攝背景，替代文字簡述畫面主體。
+          </p>
+
+          <h3>3. 清晰度與輸出</h3>
+          <p>
+            以原檔匯出 sRGB 圖片，保留原有細節，避免插值放大。<strong>CSS px 是版面上的顯示寬度，圖片 px 是檔案的像素寬度。</strong>
+            照片顯示為 1,200 CSS px 寬時，2× 螢幕可用 2,400 px 寬的圖檔。若首圖在桌面顯示為 1,600 CSS px 寬，可加備 3,200 px 版本。一般頁面可準備 800、1,600、2,400 px 寬的版本，讓瀏覽器依版面與螢幕選圖。
+          </p>
+
+          <h3>4. 大圖與細節</h3>
+          <p>
+            大圖模式可先載入約 3,200 px 寬的版本。若原檔長邊達 6,000 px，且照片有值得放大看的細節，可另備
+            <strong>長邊 6,000 px</strong>
+            的版本，等訪客選擇「放大看細節」才載入。標記輸出規格時寫明寬 × 高或長邊，便於核對。以首張黑白道路照為例，放大檢查屋瓦、電線和濕路面的紋理，同時確認天空漸層平順、電線邊緣沒有銳化白邊。
+          </p>
+
+          <h3>5. 更新與驗收</h3>
+          <p>
+            在現行《田園》網站替換照片時，沿用 <code>photos/01.jpg</code> 至
+            <code>photos/12.jpg</code> 的檔名，並同步更新 <code>manifest.json</code> 的照片順序、<code>alt</code>
+            與 <code>layout</code>。多尺寸載入和 6,000 px 細看模式列為後續開發項目。每次發布前，用手機與桌面各檢查一次封面裁切、圖文順序和大圖切換。發布後重新開啟 GitHub Pages，確認新版照片已上線。倉庫：
+            <a href="https://github.com/MasaWang/photography-portfolio">MasaWang/photography-portfolio</a>。
+          </p>
+        </section>
       </main>
 
       <section class="colophon">
