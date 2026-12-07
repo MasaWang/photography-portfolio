@@ -10,47 +10,6 @@
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  let pinEditorial = location.hash === "#editorial";
-
-  function stopPin() {
-    pinEditorial = false;
-  }
-
-  function alignEditorial() {
-    if (!pinEditorial) return;
-    const target = document.getElementById("editorial");
-    if (!target) return;
-    const html = document.documentElement;
-    const previous = html.style.scrollBehavior;
-    html.style.scrollBehavior = "auto";
-    const offset = header ? header.getBoundingClientRect().height : 0;
-    const top = target.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo(0, Math.max(0, top));
-    html.style.scrollBehavior = previous;
-  }
-
-  window.addEventListener("wheel", stopPin, { passive: true });
-  window.addEventListener("touchstart", stopPin, { passive: true });
-  window.addEventListener("keydown", (event) => {
-    if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
-      stopPin();
-    }
-  });
-  window.addEventListener("hashchange", () => {
-    pinEditorial = location.hash === "#editorial";
-    alignEditorial();
-  });
-  document.querySelectorAll('a[href="#editorial"]').forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      pinEditorial = true;
-      if (location.hash !== "#editorial") {
-        history.pushState(null, "", "#editorial");
-      }
-      alignEditorial();
-    });
-  });
-
   if (!lightbox) return;
 
   const stageImg = document.getElementById("lightbox-image");
@@ -146,16 +105,6 @@
       }
       appendText(photo.src);
     });
-
-    gallery.querySelectorAll("img").forEach((img) => {
-      img.addEventListener("load", alignEditorial);
-      img.addEventListener("error", alignEditorial);
-    });
-    if (typeof ResizeObserver === "function") {
-      const ro = new ResizeObserver(() => alignEditorial());
-      ro.observe(gallery);
-    }
-    alignEditorial();
   }
 
   function isOpen() {

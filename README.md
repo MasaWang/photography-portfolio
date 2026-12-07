@@ -4,7 +4,7 @@ Wang Hans（MasaWang）的靜態攝影作品集。版面接近 Behance 編輯式
 
 線上：<https://masawang.github.io/photography-portfolio/>
 
-**編輯規範：** [`EDITORIAL.md`](EDITORIAL.md)（選片與排序、版面與文字、清晰度與輸出、大圖與細節、更新與驗收）。線上首頁底部「編輯規範」一節有同一份內容。
+**編輯規範：** [`EDITORIAL.md`](EDITORIAL.md)（選片與排序、版面與文字、清晰度與輸出、大圖與細節、更新與驗收）。
 
 本地預覽：
 
@@ -16,7 +16,7 @@ python3 -m http.server 5173
 
 ## 編輯規範
 
-全文在 [`EDITORIAL.md`](EDITORIAL.md)。替換照片或調整 `manifest.json` 前請先讀該檔。線上作品頁導覽「規範」會跳到同一節。
+全文在 [`EDITORIAL.md`](EDITORIAL.md)。替換照片或調整 `manifest.json` 前請先讀該檔。
 
 ## 用編輯器換成自己的照片
 
