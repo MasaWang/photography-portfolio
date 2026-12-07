@@ -685,7 +685,7 @@
 }
 
 .ed-text-block {
-  width: min(100%, 36rem);
+  width: min(100%, 32rem);
   margin: .5rem auto;
 }
 
