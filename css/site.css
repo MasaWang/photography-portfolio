@@ -649,7 +649,9 @@ body.lightbox-open {
 
 .gallery-text {
   width: min(100%, 36rem);
-  margin: 1.5rem auto;
+  margin: .5rem auto;
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
   line-height: 1.85;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

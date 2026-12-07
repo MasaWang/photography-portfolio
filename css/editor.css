@@ -686,12 +686,21 @@
 
 .ed-text-block {
   width: min(100%, 36rem);
-  margin: 1.5rem auto;
-  padding: 1rem;
-  border: 1px solid currentColor;
+  margin: .5rem auto;
 }
 
-.ed-text-block div,
+.editor-page .ed-text-block textarea {
+  display: block;
+  border-radius: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.85;
+  field-sizing: content;
+  min-height: 1.85em;
+  resize: vertical;
+}
+
+.ed-text-tools,
 .ed-preview-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -699,12 +708,49 @@
   gap: .75rem;
 }
 
-.ed-text-block textarea {
-  display: block;
-  width: 100%;
-  margin-top: .75rem;
-  font: inherit;
+.ed-text-tools {
+  justify-content: space-between;
+  margin-top: .65rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: .8rem;
 }
+
+.ed-text-tools label {
+  position: relative;
+}
+
+.ed-text-tools label::after {
+  position: absolute;
+  top: .9em;
+  right: .3em;
+  width: .42em;
+  height: .42em;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
+.editor-page .ed-text-tools select,
+.ed-text-tools button {
+  min-height: 2.25rem;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.editor-page .ed-text-tools select { padding-right: 1.35em; }
+
+.ed-text-tools button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.ed-text-tools button:hover { text-decoration: underline; }
+.ed-text-tools :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
 .ed-preview {
   width: calc(100% - 2rem);

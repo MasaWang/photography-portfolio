@@ -178,9 +178,10 @@
     section.dataset.textId = block.id;
 
     const controls = document.createElement("div");
+    controls.className = "ed-text-tools";
     const label = document.createElement("label");
-    label.textContent = "短文位置 ";
     const position = document.createElement("select");
+    position.setAttribute("aria-label", "短文位置");
     position.add(new Option("第一張照片前", ""));
     photos.forEach((photo, index) => {
       position.add(new Option("第 " + (index + 1) + " 張照片後", photo.src));
@@ -200,12 +201,12 @@
     }));
 
     const text = document.createElement("textarea");
-    text.rows = 3;
+    text.rows = 2;
     text.placeholder = "在這裡寫一段短文";
     text.setAttribute("aria-label", "短文內容");
     text.value = block.text;
     text.addEventListener("input", () => { block.text = text.value; });
-    section.append(controls, text);
+    section.append(text, controls);
     return section;
   }
 
