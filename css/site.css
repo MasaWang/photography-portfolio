@@ -343,6 +343,10 @@ a {
   text-transform: uppercase;
 }
 
+.site-footer.gallery-footer {
+  padding-block: clamp(2.4rem, 5vw, 4rem) clamp(4rem, 8vw, 7rem);
+}
+
 .about {
   padding: clamp(4.2rem, 10vh, 6.5rem) 0 6rem;
   max-width: 38rem;
